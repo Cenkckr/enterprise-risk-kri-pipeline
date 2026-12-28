@@ -42,6 +42,22 @@ Bu boru hattı; ham kredi portföyünü tek komutla (`python -m src.run_all`) do
 
 *Detaylı bulgu tablosu:* [`reports/phase1_data_quality_report.md`](reports/phase1_data_quality_report.md)
 
+### Gerçek Açık Veri Doğrulaması (UCI 30.000 Kredi)
+
+Boru hattı, kamuya açık **UCI Default of Credit Card Clients (30.000 gerçek müşteri, Yeh & Lien 2009)** veri seti üzerinde de uçtan uca ve **sızıntısız (%70 eğitim / %30 holdout)** PD kalibrasyonuyla doğrulanmıştır:
+
+| Metrik | Gerçek Ölçüm |
+| --- | ---: |
+| Toplam Gerçek Kayıt / Karantina | 30,000 / 0 (`quality_score`: **99.00 PASS**, 573 istatistiksel aykırı değer) |
+| Holdout (9.000 satır) **ROC-AUC / Gini** | **0.7311 / 0.4622** |
+| Holdout Brier Score | **0.145832** |
+| Ortalama Öngörülen PD vs Gerçekleşen DR | 22.13% vs 22.73% (fark: -0.60 puan) |
+| KRI Dağılımı | 2 `GREEN`, 2 `AMBER`, 3 `RED` |
+| Stres Testi EL (`Baseline` → `Severely_Adverse`) | 787.26M → 2,262.79M |
+| Toplam Duvar Saati Süresi (PD + ETL + KRI + Stres + RAROC) | **9.11 sn** |
+
+*Tam benchmark raporu:* [`reports/real_data_validation_report.md`](reports/real_data_validation_report.md) (ham `.xls` ve benchmark `.db` dosyaları `.gitignore`'dadır; tekrar çalıştırmak için `python -m src.adapters.uci_credit --download`).
+
 ---
 
 ## Stres Testi ve KRI Metodolojisi

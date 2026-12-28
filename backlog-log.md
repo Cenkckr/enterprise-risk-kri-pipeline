@@ -10,7 +10,7 @@
 ## 📝 Canlı Çalışma Notları (Active Workspace Log)
 *(Aktif görev yürütülürken buraya yazılır; görev doğrulanıp kapanınca aşağıdaki 4 satıra sıfırlanır)*
 
-- **Son Tamamlanan Görev:** Faz 8 — Basel III RWA/RAROC/EVA, HHI/LEX Limitleri, Holt KRI Tahmini & 3 Katmanlı Compose (2026-12-28 19:58)
-- **Son Güncelleme:** 2026-12-28 19:58
-- **Doğrulama Özeti:** Faz 7 GitHub CI `52341809198` `success` (3/3 yeşil), `pytest` 39 passed, `ruff` temiz, `mypy` 37 dosya 0 hata, `docker compose config` exit 0.
+- **Son Tamamlanan Görev:** Faz 9 — Gerçek Açık Veri Doğrulaması (UCI 30.000 Kredi) (2026-12-28 20:03)
+- **Son Güncelleme:** 2026-12-28 20:03
+- **Doğrulama Özeti:** Faz 8 CI `52342418889` `success`, UCI 30K holdout `ROC-AUC=0.7311`, `Gini=0.4622`, `Brier=0.145832`, ETL `99.00 PASS` (9.11 sn), `pytest` 41 passed, `ruff` ve `mypy` 39 dosya temiz.
 - **Durum:** Hazır / Temiz

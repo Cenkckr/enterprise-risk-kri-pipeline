@@ -60,6 +60,9 @@ data/*.sqlite
 data/*.sqlite3
 data/*.csv
 data/*.parquet
+data/*.xls
+data/*.xlsx
+data/*.zip
 reports/generated/
 !data/.gitkeep
 !data/sample_lending_club.csv

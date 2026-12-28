@@ -4,6 +4,21 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-28 20:03] — Faz 9: Gerçek Açık Veri Doğrulaması (UCI 30.000 Kredi)
+- **Durum:** Tamamlandı (Faz 8 CI `52342418889` `success`; *Faz 1* kaydı aşağıda korunduğu için `backlog.md`'den rotasyona alındı)
+- **Rapor:** [real_data_validation_report.md](real_data_validation_report.md)
+- **Değişen / Eklenen Dosyalar:**
+  - `requirements.txt` (`xlrd>=2.0.1`), `.gitignore` (`data/*.xls`, `data/*.xlsx`, `data/*.zip`)
+  - `src/adapters/uci_credit.py` (resmi UCI 350 ZIP indirme, sızıntısız 70/30 L2 lojistik PD, kanonik 15 kolon eşleme ve benchmark)
+  - `reports/real_data_validation_report.md`, `README.md`, `tests/test_uci_real_adapter.py`
+- **Gerçek Doğrulama Çıktıları:**
+  - UCI 30K (9.000 holdout): `ROC-AUC=0.7311`, `Gini=0.4622`, `Brier=0.145832`, `DR=22.73%`, ETL `30,000/30,000/0` (`99.00 PASS`), `573` istatistiksel aykırı değer, toplam süre `9.11 sn`
+  - `pytest -q` → `41 passed`
+  - `ruff check src dashboard api tests` → `All checks passed!`
+  - `mypy src dashboard api tests` → `Success: no issues found in 39 source files`
+
+---
+
 ## [2026-12-28 19:58] — Faz 8: Basel III RWA/RAROC/EVA, HHI Limitler, Holt KRI Tahmini & 3 Katmanlı Compose
 - **Durum:** Tamamlandı (Faz 7 CI `52341809198` 3/3 yeşil; `Done` arşivinden *Proje başlangıç kurulumu* zaten aşağıda korunduğu için `backlog.md`'den rotasyona alındı)
 - **Değişen / Eklenen Dosyalar:**
