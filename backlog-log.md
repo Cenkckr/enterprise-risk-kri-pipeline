@@ -10,7 +10,7 @@
 ## 📝 Canlı Çalışma Notları (Active Workspace Log)
 *(Aktif görev yürütülürken buraya yazılır; görev doğrulanıp kapanınca aşağıdaki 4 satıra sıfırlanır)*
 
-- **Son Tamamlanan Görev:** Faz 7 — Monte Carlo VaR/CVaR, IFRS 9 Lifetime ECL, EL Attribution & FastAPI REST API (2026-12-28 19:54)
-- **Son Güncelleme:** 2026-12-28 19:54
-- **Doğrulama Özeti:** Faz 6 GitHub CI `52341228912` `success` (3/3 yeşil), `pytest` 35 passed, `ruff` temiz, `mypy` 33 dosya 0 hata.
+- **Son Tamamlanan Görev:** Faz 8 — Basel III RWA/RAROC/EVA, HHI/LEX Limitleri, Holt KRI Tahmini & 3 Katmanlı Compose (2026-12-28 19:58)
+- **Son Güncelleme:** 2026-12-28 19:58
+- **Doğrulama Özeti:** Faz 7 GitHub CI `52341809198` `success` (3/3 yeşil), `pytest` 39 passed, `ruff` temiz, `mypy` 37 dosya 0 hata, `docker compose config` exit 0.
 - **Durum:** Hazır / Temiz

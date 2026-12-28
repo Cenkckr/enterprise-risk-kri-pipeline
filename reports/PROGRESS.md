@@ -4,6 +4,24 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-28 19:58] — Faz 8: Basel III RWA/RAROC/EVA, HHI Limitler, Holt KRI Tahmini & 3 Katmanlı Compose
+- **Durum:** Tamamlandı (Faz 7 CI `52341809198` 3/3 yeşil; `Done` arşivinden *Proje başlangıç kurulumu* zaten aşağıda korunduğu için `backlog.md`'den rotasyona alındı)
+- **Değişen / Eklenen Dosyalar:**
+  - `src/raroc_capital.py` (Basel III RWA, CET1 oranı, RAROC, EVA, fiyatlama açığı bps)
+  - `src/concentration_limits.py` (HHI müşteri/sektör/bölge, Basel LEX %25, sektör/bölge limitleri)
+  - `src/kri_forecasting.py` (Holt çift üstel düzleştirme, 2 çeyrek tahmin + %90 bandı, `is_forecast=True`)
+  - `api/main.py` (toplam 12 endpoint: `/api/v1/capital/raroc`, `/api/v1/limits/concentration`, `/api/v1/kris/forecast`)
+  - `docker-compose.yml` (`postgres` + `api` :8000 + `app` :8501), `dashboard/app.py` (7. sekme), `README.md`
+  - `tests/test_dashboard.py`, `tests/test_phase8_advanced_risk.py`
+- **Gerçek Doğrulama Çıktıları:**
+  - GitHub Actions CI (`52341809198`, Faz 7 `b350142`) → 3/3 `success` (`Lint/Typecheck/SQLite 58s`, `Docker 52s`, `PostgreSQL 16 49s`)
+  - `docker compose config --quiet` → exit `0`
+  - `pytest -q` → `39 passed`
+  - `ruff check src dashboard api tests` → `All checks passed!`
+  - `mypy src dashboard api tests` → `Success: no issues found in 37 source files`
+
+---
+
 ## [2026-12-28 19:54] — Faz 7: Monte Carlo VaR/CVaR, IFRS 9 Lifetime ECL, Kök Neden Şelalesi & FastAPI API
 - **Durum:** Tamamlandı (Faz 6 CI `52341228912` `success` — PostgreSQL 16 + Docker + Testler 3/3 yeşil)
 - **Değişen / Eklenen Dosyalar:**

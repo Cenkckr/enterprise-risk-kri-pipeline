@@ -16,6 +16,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.attribution import run_attribution_analysis  # noqa: E402
+from src.concentration_limits import run_concentration_analysis  # noqa: E402
 from src.config import SQL_KRI_QUERIES_PATH, get_database_url  # noqa: E402
 from src.db import (  # noqa: E402
     create_db_engine,
@@ -26,8 +27,10 @@ from src.db import (  # noqa: E402
 from src.etl import run_etl  # noqa: E402
 from src.ifrs9_ecl import run_ifrs9_ecl_analysis  # noqa: E402
 from src.kri_engine import run_kri_monitoring  # noqa: E402
+from src.kri_forecasting import run_kri_forecasting  # noqa: E402
 from src.model_validation import run_model_validation  # noqa: E402
 from src.monte_carlo import run_monte_carlo_simulation  # noqa: E402
+from src.raroc_capital import run_raroc_analysis  # noqa: E402
 from src.report_generator import (  # noqa: E402
     collect_report_context,
     render_html_report,
@@ -327,6 +330,103 @@ def build_attribution_waterfall(attr_result: dict[str, Any]) -> go.Figure:
     return fig
 
 
+def build_raroc_figure(seg_raroc_df: pd.DataFrame, hurdle_pct: float = 15.0) -> go.Figure:
+    """Build segment RAROC (%) bar chart with hurdle rate line."""
+    fig = go.Figure()
+    if seg_raroc_df.empty:
+        fig.update_layout(title="RAROC verisi bulunamadı")
+        return fig
+    colors = ["#22c55e" if float(v) >= hurdle_pct else "#ef4444" for v in seg_raroc_df["raroc_pct"]]
+    fig.add_trace(
+        go.Bar(
+            x=seg_raroc_df["segment"],
+            y=seg_raroc_df["raroc_pct"],
+            marker_color=colors,
+            text=[f"{float(v):.1f}%" for v in seg_raroc_df["raroc_pct"]],
+            textposition="auto",
+            name="RAROC (%)",
+        )
+    )
+    fig.add_hline(
+        y=hurdle_pct,
+        line_dash="dash",
+        line_color="#f59e0b",
+        annotation_text=f"Hurdle ({hurdle_pct:.0f}%)",
+    )
+    fig.update_layout(
+        title="Segment Bazlı RAROC (%) vs. Hurdle Rate",
+        xaxis_title="Segment",
+        yaxis_title="RAROC (%)",
+        height=350,
+        margin={"l": 20, "r": 20, "t": 48, "b": 20},
+    )
+    return fig
+
+
+def build_kri_forecast_figure(
+    kri_history_df: pd.DataFrame,
+    forecast_rows: list[dict[str, Any]],
+    kri_code: str,
+) -> go.Figure:
+    """Build KRI actual history + Holt forecast + 90% confidence band chart."""
+    fig = go.Figure()
+    hist = kri_history_df[kri_history_df["kri_code"] == kri_code].sort_values("reporting_date")
+    fcs = [r for r in forecast_rows if r["kri_code"] == kri_code]
+    if not hist.empty:
+        fig.add_trace(
+            go.Scatter(
+                x=hist["reporting_date"].astype(str),
+                y=hist["kri_value"],
+                mode="lines+markers",
+                name="Gerçekleşen",
+                line={"color": "#38bdf8", "width": 3},
+            )
+        )
+    if fcs:
+        fx = [str(r["forecast_date"]) for r in fcs]
+        fy = [float(r["point_forecast"]) for r in fcs]
+        f_hi = [float(r["upper_90"]) for r in fcs]
+        f_lo = [float(r["lower_90"]) for r in fcs]
+        fig.add_trace(
+            go.Scatter(
+                x=fx,
+                y=f_hi,
+                mode="lines",
+                line={"width": 0},
+                showlegend=False,
+                hoverinfo="skip",
+            )
+        )
+        fig.add_trace(
+            go.Scatter(
+                x=fx,
+                y=f_lo,
+                mode="lines",
+                fill="tonexty",
+                fillcolor="rgba(245, 158, 11, 0.20)",
+                line={"width": 0},
+                name="%90 Tahmin Bandı",
+            )
+        )
+        fig.add_trace(
+            go.Scatter(
+                x=fx,
+                y=fy,
+                mode="lines+markers",
+                name="Holt Tahmini",
+                line={"color": "#f59e0b", "width": 3, "dash": "dash"},
+            )
+        )
+    fig.update_layout(
+        title=f"{kri_code} — Tarihsel & Holt Erken Uyarı Projeksiyonu",
+        xaxis_title="Dönem",
+        yaxis_title="Değer",
+        height=350,
+        margin={"l": 20, "r": 20, "t": 48, "b": 20},
+    )
+    return fig
+
+
 def build_transition_heatmap(matrix_df: pd.DataFrame, title: str) -> go.Figure:
     """Build a row-normalized (%) transition matrix heatmap."""
     fig = go.Figure(
@@ -495,7 +595,7 @@ def render_dashboard() -> None:
     c4.metric("Aktif KRI Alarmları", f"{red_n + amber_n}", f"{red_n} RED / {amber_n} AMBER")
     c5.metric("Veri Kalitesi Skoru", dq_score_str, dq_delta)
 
-    tab_kri, tab_stress, tab_seg, tab_dq, tab_val, tab_adv = st.tabs(
+    tab_kri, tab_stress, tab_seg, tab_dq, tab_val, tab_adv, tab_cap = st.tabs(
         [
             "KRI Trafik Işığı & Trendler",
             "Stres Testi Simülasyonu",
@@ -503,6 +603,7 @@ def render_dashboard() -> None:
             "Veri Kalitesi & Karantina",
             "Model Validasyonu & Migrasyon",
             "Ekonomik Sermaye, IFRS 9 & Kök Neden",
+            "RWA / RAROC, Limitler & KRI Tahmini",
         ]
     )
 
@@ -727,6 +828,52 @@ def render_dashboard() -> None:
                 st.markdown(f"- {bullet}")
         else:
             st.info("Kök neden analizi için en az 2 raporlama dönemi gereklidir.")
+
+    with tab_cap:
+        st.subheader("Basel III RWA, CET1 & RAROC / EVA")
+        raroc = run_raroc_analysis(reporting_date=selected_date)
+        r1, r2, r3, r4 = st.columns(4)
+        r1.metric(
+            "Toplam RWA",
+            _format_compact_currency(float(raroc["total_rwa"])),
+            f"Yoğunluk: {float(raroc['rwa_density_pct']):.1f}%",
+        )
+        r2.metric("CET1 Oranı", f"{float(raroc['cet1_ratio_pct']):.2f}%")
+        r3.metric(
+            "Portföy RAROC",
+            f"{float(raroc['portfolio_raroc_pct']):.2f}%",
+            f"Hurdle: {float(raroc['hurdle_rate_pct']):.0f}%",
+        )
+        r4.metric("Toplam EVA", _format_compact_currency(float(raroc["total_eva"])))
+        st.plotly_chart(
+            build_raroc_figure(raroc["by_segment"], float(raroc["hurdle_rate_pct"])),
+            use_container_width=True,
+        )
+        st.dataframe(raroc["by_segment"], use_container_width=True, hide_index=True)
+
+        st.markdown("---")
+        st.subheader("Konsantrasyon (HHI) & Basel LEX Limit İzleme")
+        conc = run_concentration_analysis(reporting_date=selected_date)
+        h1, h2, h3, h4 = st.columns(4)
+        h1.metric("Müşteri HHI", f"{conc['obligor_hhi']:.0f}", str(conc["obligor_hhi_status"]))
+        h2.metric("Sektör HHI", f"{conc['sector_hhi']:.0f}", str(conc["sector_hhi_status"]))
+        h3.metric("Bölge HHI", f"{conc['region_hhi']:.0f}", str(conc["region_hhi_status"]))
+        h4.metric("Limit İhlal / Uyarı", f"{conc['breach_count']} / {conc['warn_count']}")
+        st.dataframe(conc["sector_limits"], use_container_width=True, hide_index=True)
+
+        st.markdown("---")
+        st.subheader("KRI Erken Uyarı Tahmini (Holt Çift Üstel Düzleştirme)")
+        fc = run_kri_forecasting(horizon=2)
+        fc_codes = sorted({str(r["kri_code"]) for r in fc["forecasts"]})
+        if fc_codes:
+            sel_fc_kri = st.selectbox("Tahmin Grafiği için KRI", options=fc_codes, index=0)
+            st.plotly_chart(
+                build_kri_forecast_figure(data["kri_history"], fc["forecasts"], sel_fc_kri),
+                use_container_width=True,
+            )
+            st.dataframe(pd.DataFrame(fc["forecasts"]), use_container_width=True, hide_index=True)
+        else:
+            st.info("KRI tahmini için en az 3 çeyrek geçmiş gereklidir.")
 
 
 if __name__ == "__main__":

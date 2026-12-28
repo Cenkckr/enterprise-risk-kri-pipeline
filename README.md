@@ -118,13 +118,13 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run dashboard/app.py
 ```
 
-### B) Docker Compose (PostgreSQL 16 + Otomatik Boru Hattı + Streamlit)
+### B) Docker Compose (3 Katmanlı: PostgreSQL 16 + FastAPI + Streamlit)
 
 ```bash
 docker compose up --build
 ```
 
-Uygulama açılışta `python -m src.run_all` çalıştırıp PostgreSQL şemasını ve verileri idempotent olarak yükler, ardından `http://localhost:8501` adresinde Streamlit panelini başlatır.
+Uygulama açılışta `python -m src.run_all` çalıştırıp PostgreSQL şemasını ve verileri idempotent olarak yükler; FastAPI Swagger arayüzünü `http://localhost:8000/docs`, Streamlit panelini ise `http://localhost:8501` adresinde başlatır.
 
 ### C) Tek Konteyner Docker Çalıştırma (SQLite)
 
@@ -175,15 +175,18 @@ enterprise-risk-kri-pipeline/
 │   ├── monte_carlo.py           # Vektörize Gaussian Copula Monte Carlo (VaR/CVaR 99.9%)
 │   ├── ifrs9_ecl.py             # 12m vs Lifetime ECL ve Stage 1->2 Cliff Effect analizi
 │   ├── attribution.py           # Deterministik QoQ EL kök neden ayrıştırması
+│   ├── raroc_capital.py         # Basel III RWA, CET1, RAROC & EVA sermaye tahsisi
+│   ├── concentration_limits.py  # HHI yoğunlaşma & Basel LEX %25 limit izleme
+│   ├── kri_forecasting.py       # Holt çift üstel düzleştirme KRI erken uyarı tahmini
 │   ├── model_validation.py      # PSI drift, IFRS 9/rating geçiş matrisi ve PD backtesting
 │   ├── alert_dispatcher.py      # Slack/Teams webhook JSON alarm dağıtıcısı (dry-run varsayılan)
 │   ├── report_generator.py      # Otomatik dönemlik Markdown & CDN'siz HTML rapor üretici
 │   ├── adapters/lending_club.py # Açık LendingClub CSV -> kanonik 15 kolon adaptörü
 │   └── run_all.py               # Tek komut uçtan uca 6 aşamalı orkestratör
-├── api/main.py                  # FastAPI REST API (Swagger/OpenAPI)
+├── api/main.py                  # FastAPI REST API (12 endpoint, Swagger/OpenAPI)
 ├── .streamlit/config.toml       # Streamlit Community Cloud koyu tema yapılandırması
 ├── dashboard/
-│   └── app.py                   # 5 KPI kartlı, 6 sekmeli Streamlit + Plotly yönetim paneli
+│   └── app.py                   # 5 KPI kartlı, 7 sekmeli Streamlit + Plotly yönetim paneli
 ├── docker/
 │   └── Dockerfile               # Non-root python:3.12-slim + healthcheck imajı
 ├── docs/screenshots/            # Gerçek dashboard ve HTML rapor ekran görüntüleri

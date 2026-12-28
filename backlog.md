@@ -9,8 +9,8 @@
 ## 🚀 Aktif / Yürütülen Görev (In Progress)
 *(Şu an üzerinde çalışılan tek odak görevi)*
 
-- **Aktif Görev:** Yok (Faz 1–7 tamamlandı; Faz 6 GitHub Actions CI `52341228912` 3/3 yeşil).
-- **Sonraki Odak:** Faz 7 commit'ini `origin/main` dalına pushlayıp CI koşumunu yeşil doğrulamak ve isteğe bağlı Streamlit Community Cloud yayını
+- **Aktif Görev:** Yok (Faz 1–8 tamamlandı; Faz 7 GitHub Actions CI `52341809198` 3/3 yeşil).
+- **Sonraki Odak:** Faz 8 commit'ini `origin/main` dalına pushlayıp CI koşumunu yeşil doğrulamak ve isteğe bağlı Streamlit Community Cloud yayını
 
 ---
 
@@ -40,6 +40,7 @@
 ## ✅ Tamamlanan Görevler Arşivi (Done)
 *(Yalnızca son 8 görev — detaylar ve eskiler `reports/PROGRESS.md` içinde)*
 
+- [x] **[2026-12-28 19:58] Faz 8 — Basel III RWA/RAROC/EVA, HHI Limitler, Holt KRI Tahmini & 3 Katmanlı Compose:** `src/raroc_capital.py`, `src/concentration_limits.py`, `src/kri_forecasting.py`, 3 yeni FastAPI ucu, `docker-compose.yml` `api` servisi, Dashboard 7. sekme ve `tests/test_phase8_advanced_risk.py` eklendi; Faz 7 CI `52341809198` 3/3 yeşil, `pytest` 39/39, `ruff` ve `mypy` (37 dosya) temiz geçti.
 - [x] **[2026-12-28 19:54] Faz 7 — Monte Carlo, IFRS 9 Lifetime ECL, Kök Neden Şelalesi & FastAPI:** `src/monte_carlo.py`, `src/ifrs9_ecl.py`, `src/attribution.py`, `api/main.py` (9 endpoint), Dashboard 6. sekme ve `tests/test_phase7_quant_and_api.py` eklendi; Faz 6 CI `52341228912` 3/3 yeşil, `pytest` 35/35, `ruff` ve `mypy` (33 dosya) temiz geçti.
 - [x] **[2026-12-28 19:48] Faz 6 — PostgreSQL Düzeltmesi, Validasyon, Adaptör & Alarmlar:** `sql/{bi_views,kri_queries}.sql` `ROUND(CAST(... AS NUMERIC), n)` ile PostgreSQL 16 uyumlu hale getirildi; `src/model_validation.py` (PSI, IFRS 9 migrasyon, PD backtest), `src/adapters/lending_club.py`, `src/alert_dispatcher.py`, `.streamlit/config.toml` ve Dashboard 5. sekmesi eklendi; `pytest` 31/31, `ruff` ve `mypy` (27 dosya) temiz geçti.
 - [x] **[2026-12-28 15:02] Faz 5 — CI, BI/DAX & What-If / Ters Stres Testi:** `.github/workflows/ci.yml` (Ruff/MyPy/pytest/PostgreSQL 16/Docker), `sql/bi_views.sql` (4 görünüm), `bi/powerbi_measures.dax`, `run_what_if_scenario` + `compute_reverse_stress_test` ve Streamlit etkileşimli kaydırıcılar eklendi; `pytest` 26/26, `ruff` ve `mypy` (22 dosya) temiz geçti.
@@ -47,4 +48,3 @@
 - [x] **[2026-12-28 13:54] Faz 3 — Rapor Üretici ve Dashboard:** `src/report_generator.py` (Markdown + bağımsız HTML), `dashboard/app.py` (Streamlit + Plotly, 4 sekme, canlı indirme) ve 4 yeni test eklendi; `executive_risk_report.{md,html}` üretildi, `pytest` 19/19 (AppTest dahil), `ruff` ve `mypy` temiz geçti.
 - [x] **[2026-12-28 13:47] Faz 2 — KRI ve Stres Testi:** `sql/kri_queries.sql` (5 ANSI SQL sorgusu), `src/kri_engine.py`, `src/stress_test.py` (Basel ASRF Vasicek %99.9) ve 6 yeni test eklendi; 37 KRI (9G/18A/10R), 18 stres sonucu (`Baseline` EL 35.69M → `Severely_Adverse` 110.28M), `pytest` 15/15, `ruff` ve `mypy` temiz geçti.
 - [x] **[2026-12-28 13:04] Faz 1 — ETL ve Veri Kalitesi:** `sql/schema.sql`, `src/{config,db,data_generator,quality_checks,etl}.py` ve `tests/` kuruldu; 3002 satır → 2988 temiz / 14 karantina (`quality_score=98.03`, `PASS`), `pytest` 9/9, `ruff` ve `mypy` temiz geçti.
-- [x] **[2026-12-28 12:27] Proje başlangıç kurulumu:** `AGENTS.md` (SSOT), `GEMINI.md`/`CLAUDE.md` yönlendiricileri, `CONST.md`, `notes.md`, `backlog.md`, `backlog-log.md`, `reports/` ve yerel Git deposu oluşturuldu.

@@ -9,10 +9,13 @@ from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from src.attribution import run_attribution_analysis
+from src.concentration_limits import run_concentration_analysis
 from src.config import SQL_KRI_QUERIES_PATH
 from src.db import create_db_engine, init_schema, load_named_sql_queries, query_dataframe
 from src.ifrs9_ecl import run_ifrs9_ecl_analysis
+from src.kri_forecasting import run_kri_forecasting
 from src.monte_carlo import run_monte_carlo_simulation
+from src.raroc_capital import run_raroc_analysis
 from src.stress_test import compute_reverse_stress_test, run_what_if_scenario
 
 app = FastAPI(
@@ -212,3 +215,32 @@ def get_monte_carlo(
         seed=seed,
     )
     return {k: v for k, v in res.items() if k != "losses"}
+
+
+@app.get("/api/v1/capital/raroc")
+def get_capital_raroc(reporting_date: str | None = Query(default=None)) -> dict[str, Any]:
+    res = run_raroc_analysis(reporting_date=reporting_date)
+    return {
+        **{k: v for k, v in res.items() if k != "by_segment"},
+        "by_segment": res["by_segment"].to_dict(orient="records"),
+    }
+
+
+@app.get("/api/v1/limits/concentration")
+def get_concentration_limits(reporting_date: str | None = Query(default=None)) -> dict[str, Any]:
+    res = run_concentration_analysis(reporting_date=reporting_date)
+    return {
+        **{
+            k: v
+            for k, v in res.items()
+            if k not in {"lex_watch", "sector_limits", "region_limits"}
+        },
+        "lex_watch": res["lex_watch"].to_dict(orient="records"),
+        "sector_limits": res["sector_limits"].to_dict(orient="records"),
+        "region_limits": res["region_limits"].to_dict(orient="records"),
+    }
+
+
+@app.get("/api/v1/kris/forecast")
+def get_kri_forecast(horizon: int = Query(default=2, ge=1, le=4)) -> dict[str, Any]:
+    return run_kri_forecasting(horizon=horizon)
