@@ -36,6 +36,22 @@
   - `WARN`: `85.0 <= quality_score < 95.0` ve fatal şema hatası yok.
   - `FAIL`: `quality_score < 85.0` veya eksik zorunlu kolon.
 - **Varsayılan Çevre Değerleri:** `DATABASE_URL=sqlite:///data/risk_pipeline.db`, `DATA_SEED=42`, `RAW_DATA_PATH=data/raw_portfolio.csv`.
+- **KRI Eşik Tablosu (Faz 2):**
+  | KRI Kodu | Gösterge | Yön | Yeşil | Sarı | Kırmızı |
+  | --- | --- | --- | --- | --- | --- |
+  | `KRI_NPL_RATIO` | NPL / Temerrüt Oranı (EAD %) | `HIGHER_IS_WORSE` | `< 3.0` | `3.0 - < 5.0` | `>= 5.0` |
+  | `KRI_EL_RATE` | Beklenen Kayıp Oranı (EL / EAD %) | `HIGHER_IS_WORSE` | `< 2.5` | `2.5 - < 4.0` | `>= 4.0` |
+  | `KRI_STAGE2_SHARE` | IFRS 9 Stage 2 Payı (EAD %) | `HIGHER_IS_WORSE` | `< 8.0` | `8.0 - < 12.0` | `>= 12.0` |
+  | `KRI_HIGH_RISK_SHARE` | Yüksek Riskli Derece Payı (B/CCC/D %) | `HIGHER_IS_WORSE` | `< 18.0` | `18.0 - < 25.0` | `>= 25.0` |
+  | `KRI_TOP10_CONC` | İlk 10 Müşteri Yoğunlaşması (EAD %) | `HIGHER_IS_WORSE` | `< 40.0` | `40.0 - < 50.0` | `>= 50.0` |
+  | `KRI_COLLATERAL_COV` | Teminat Karşılama Oranı (%) | `LOWER_IS_WORSE` | `>= 90.0` | `88.0 - < 90.0` | `< 88.0` |
+  | `KRI_DQ_SCORE` | Veri Kalitesi Skoru | `LOWER_IS_WORSE` | `>= 95.0` | `85.0 - < 95.0` | `< 85.0` |
+- **Makro Stres Testi Parametreleri (Faz 2):**
+  - `Baseline`: `pd_multiplier=1.00`, `lgd_add_on=0.00`, `collateral_haircut=0.00`, `ead_ccf_shock=1.00`
+  - `Adverse`: `pd_multiplier=1.65`, `lgd_add_on=0.08`, `collateral_haircut=0.15`, `ead_ccf_shock=1.05`
+  - `Severely_Adverse`: `pd_multiplier=2.60`, `lgd_add_on=0.18`, `collateral_haircut=0.30`, `ead_ccf_shock=1.12`
+  - Beklenmeyen Kayıp (UL): Basel ASRF tek faktörlü Vasicek modeli (`confidence=0.999`, segment varlık korelasyonu `rho`: Corporate `0.20`, SME `0.12`, Retail_Mortgage `0.15`, Consumer `0.04`, Financial_Institutions `0.24`).
+  - Sermaye Etki Oranı: `capital_impact_ratio = ((stressed_el - baseline_el) / (baseline_total_ead * 0.12)) * 100.0`.
 
 ---
 

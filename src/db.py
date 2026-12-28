@@ -155,3 +155,107 @@ def save_quality_run(
         conn.execute(run_sql, summary)
         if issues:
             conn.execute(issue_sql, issues)
+
+
+def load_named_sql_queries(sql_path: Path) -> dict[str, str]:
+    """Parse `-- name: <query_name>` blocks from a portable SQL file."""
+    queries: dict[str, str] = {}
+    current_name: str | None = None
+    buffer: list[str] = []
+
+    for raw_line in sql_path.read_text(encoding="utf-8").splitlines():
+        stripped = raw_line.strip()
+        if stripped.startswith("-- name:"):
+            if current_name is not None:
+                sql_body = "\n".join(buffer).strip().rstrip(";").strip()
+                if sql_body:
+                    queries[current_name] = sql_body
+            current_name = stripped.split(":", 1)[1].strip()
+            buffer = []
+            continue
+        if stripped.startswith("--"):
+            continue
+        if current_name is not None:
+            buffer.append(raw_line)
+
+    if current_name is not None:
+        sql_body = "\n".join(buffer).strip().rstrip(";").strip()
+        if sql_body:
+            queries[current_name] = sql_body
+
+    return queries
+
+
+def query_dataframe(
+    engine: Engine,
+    sql: str,
+    params: dict[str, Any] | None = None,
+) -> pd.DataFrame:
+    """Execute a SELECT statement and return the result as a pandas DataFrame."""
+    with engine.connect() as conn:
+        result = conn.execute(text(sql), params or {})
+        rows = result.fetchall()
+        columns = list(result.keys())
+    return pd.DataFrame(rows, columns=columns)
+
+
+def replace_kri_history(
+    engine: Engine,
+    records: list[dict[str, Any]],
+    reporting_dates: list[str],
+) -> int:
+    """Idempotently replace kri_history rows for the given reporting dates."""
+    if not records:
+        return 0
+    insert_sql = text(
+        """
+        INSERT INTO kri_history (
+            kri_record_id, reporting_date, kri_code, kri_name, kri_value,
+            unit, green_threshold, amber_threshold, red_threshold,
+            direction, alert_status, calculated_at
+        ) VALUES (
+            :kri_record_id, :reporting_date, :kri_code, :kri_name, :kri_value,
+            :unit, :green_threshold, :amber_threshold, :red_threshold,
+            :direction, :alert_status, :calculated_at
+        )
+        """
+    )
+    with engine.begin() as conn:
+        for rdate in sorted(set(reporting_dates)):
+            conn.execute(
+                text("DELETE FROM kri_history WHERE reporting_date = :rdate"),
+                {"rdate": rdate},
+            )
+        conn.execute(insert_sql, records)
+    return len(records)
+
+
+def replace_stress_test_results(
+    engine: Engine,
+    records: list[dict[str, Any]],
+    reporting_dates: list[str],
+) -> int:
+    """Idempotently replace stress_test_results rows for the given reporting dates."""
+    if not records:
+        return 0
+    insert_sql = text(
+        """
+        INSERT INTO stress_test_results (
+            result_id, run_id, reporting_date, scenario_name, segment,
+            total_ead, stressed_pd_avg, stressed_lgd_avg, expected_loss,
+            unexpected_loss, el_rate, capital_impact_ratio, calculated_at
+        ) VALUES (
+            :result_id, :run_id, :reporting_date, :scenario_name, :segment,
+            :total_ead, :stressed_pd_avg, :stressed_lgd_avg, :expected_loss,
+            :unexpected_loss, :el_rate, :capital_impact_ratio, :calculated_at
+        )
+        """
+    )
+    with engine.begin() as conn:
+        for rdate in sorted(set(reporting_dates)):
+            conn.execute(
+                text("DELETE FROM stress_test_results WHERE reporting_date = :rdate"),
+                {"rdate": rdate},
+            )
+        conn.execute(insert_sql, records)
+    return len(records)

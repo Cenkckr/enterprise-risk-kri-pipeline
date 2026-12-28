@@ -4,6 +4,24 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-28 13:47] — Faz 2: KRI Eşik Alarmları ve Stres Testi Simülasyonu
+- **Durum:** Tamamlandı
+- **Rapor:** [phase2_kri_stress_report.md](phase2_kri_stress_report.md)
+- **Değişen / Eklenen Dosyalar:**
+  - `CONST.md`, `src/config.py` (7 KRI tanımı, 3 makro stres senaryosu, Vasicek %99.9 sabitleri)
+  - `sql/kri_queries.sql` (5 taşınabilir ANSI SQL sorgusu: `quarterly_portfolio_kris`, `kri_threshold_breaches`, `kri_period_trends`, `segment_risk_breakdown`, `stress_scenario_summary`)
+  - `src/db.py` (`load_named_sql_queries`, `query_dataframe`, `replace_kri_history`, `replace_stress_test_results`)
+  - `src/kri_engine.py`, `src/stress_test.py`
+  - `tests/test_kri_engine.py`, `tests/test_stress_test.py`
+- **Gerçek Doğrulama Çıktıları:**
+  - `src.kri_engine` → `latest_date: 2026-06-30`, `total_records: 37`, `green_count: 9`, `amber_count: 18`, `red_count: 10`, `active_breaches_count: 28`, `latest_breaches_count: 6`
+  - `src.stress_test --report reports/phase2_kri_stress_report.md` → `run_id: STR-20261228T104742Z-76e3f9`, `saved_rows: 18`; `Baseline` EL `35,690,009.56` (`cap_impact=0.00%`), `Adverse` EL `61,944,099.27` (`cap_impact=29.16%`), `Severely_Adverse` EL `110,280,140.01` (`cap_impact=82.85%`)
+  - `pytest -v` → `15 passed in 0.85s`
+  - `ruff check src tests` → `All checks passed!`
+  - `mypy src tests` → `Success: no issues found in 14 source files`
+
+---
+
 ## [2026-12-28 13:04] — Faz 1: ETL ve Veri Kalitesi Boru Hattı
 - **Durum:** Tamamlandı
 - **Rapor:** [phase1_data_quality_report.md](phase1_data_quality_report.md)

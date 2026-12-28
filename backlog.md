@@ -9,8 +9,8 @@
 ## 🚀 Aktif / Yürütülen Görev (In Progress)
 *(Şu an üzerinde çalışılan tek odak görevi)*
 
-- **Aktif Görev:** Yok (Faz 1 ETL ve Veri Kalitesi tamamlandı).
-- **Sonraki Odak:** Faz 2 — KRI Eşik Alarmları (`sql/kri_queries.sql`) ve Stres Testi Simülasyonu (`src/stress_test.py`)
+- **Aktif Görev:** Yok (Faz 2 KRI Eşik Alarmları ve Stres Testi tamamlandı).
+- **Sonraki Odak:** Faz 3 — Otomatik Dönemlik Rapor Üretici (`src/report_generator.py`) ve Streamlit Yönetim Paneli (`dashboard/app.py`)
 
 ---
 
@@ -33,14 +33,14 @@
 ## 📋 Bekleyen Görevler (Backlog Items)
 *(Öncelik sırasına göre planlanan geliştirmeler)*
 
-- [ ] 1. Faz 2: KRI eşik alarmları (`sql/kri_queries.sql`) ve stres testi simülasyonu (`src/stress_test.py`)
-- [ ] 2. Faz 3: Otomatik rapor üretici (`src/report_generator.py`) ve Streamlit yönetim paneli (`dashboard/app.py`)
-- [ ] 3. Faz 4: Docker paketleme (`docker/Dockerfile`), `README.md` (6 zorunlu başlık) ve tam doğrulama
+- [ ] 1. Faz 3: Otomatik rapor üretici (`src/report_generator.py`) ve Streamlit yönetim paneli (`dashboard/app.py`)
+- [ ] 2. Faz 4: Docker paketleme (`docker/Dockerfile`), `README.md` (6 zorunlu başlık) ve tam doğrulama
 
 ---
 
 ## ✅ Tamamlanan Görevler Arşivi (Done)
 *(Yalnızca son 8 görev — detaylar ve eskiler `reports/PROGRESS.md` içinde)*
 
+- [x] **[2026-12-28 13:47] Faz 2 — KRI ve Stres Testi:** `sql/kri_queries.sql` (5 ANSI SQL sorgusu), `src/kri_engine.py`, `src/stress_test.py` (Basel ASRF Vasicek %99.9) ve 6 yeni test eklendi; 37 KRI (9G/18A/10R), 18 stres sonucu (`Baseline` EL 35.69M → `Severely_Adverse` 110.28M), `pytest` 15/15, `ruff` ve `mypy` temiz geçti.
 - [x] **[2026-12-28 13:04] Faz 1 — ETL ve Veri Kalitesi:** `sql/schema.sql`, `src/{config,db,data_generator,quality_checks,etl}.py` ve `tests/` kuruldu; 3002 satır → 2988 temiz / 14 karantina (`quality_score=98.03`, `PASS`), `pytest` 9/9, `ruff` ve `mypy` temiz geçti.
 - [x] **[2026-12-28 12:27] Proje başlangıç kurulumu:** `AGENTS.md` (SSOT), `GEMINI.md`/`CLAUDE.md` yönlendiricileri, `CONST.md`, `notes.md`, `backlog.md`, `backlog-log.md`, `reports/` ve yerel Git deposu oluşturuldu.

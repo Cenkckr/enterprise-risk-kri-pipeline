@@ -10,7 +10,7 @@
 ## 📝 Canlı Çalışma Notları (Active Workspace Log)
 *(Aktif görev yürütülürken buraya yazılır; görev doğrulanıp kapanınca aşağıdaki 4 satıra sıfırlanır)*
 
-- **Son Tamamlanan Görev:** Faz 1 — ETL ve Veri Kalitesi Boru Hattı (2026-12-28 13:04)
-- **Son Güncelleme:** 2026-12-28 13:04
-- **Doğrulama Özeti:** `src.etl --generate` (3002 satır, 2988 temiz, 14 karantina, skor 98.03 `PASS`), `pytest` 9 passed, `ruff` temiz, `mypy` 10 dosya 0 hata.
+- **Son Tamamlanan Görev:** Faz 2 — KRI Eşik Alarmları ve Stres Testi Simülasyonu (2026-12-28 13:47)
+- **Son Güncelleme:** 2026-12-28 13:47
+- **Doğrulama Özeti:** `src.kri_engine` (37 kayıt: 9G/18A/10R), `src.stress_test` (18 kayıt, `Baseline` EL 35.69M / `Adverse` 61.94M / `Severely_Adverse` 110.28M), `pytest` 15 passed, `ruff` temiz, `mypy` 14 dosya 0 hata.
 - **Durum:** Hazır / Temiz
