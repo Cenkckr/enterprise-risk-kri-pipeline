@@ -62,3 +62,4 @@ data/*.csv
 data/*.parquet
 reports/generated/
 !data/.gitkeep
+!data/sample_lending_club.csv

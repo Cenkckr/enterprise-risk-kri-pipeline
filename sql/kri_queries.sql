@@ -43,13 +43,13 @@ top10_concentration AS (
 SELECT
     p.reporting_date,
     p.exposure_count,
-    ROUND(p.total_ead, 2) AS total_ead,
-    ROUND(p.npl_ratio_pct, 4) AS npl_ratio_pct,
-    ROUND(p.el_rate_pct, 4) AS el_rate_pct,
-    ROUND(p.stage2_share_pct, 4) AS stage2_share_pct,
-    ROUND(p.high_risk_share_pct, 4) AS high_risk_share_pct,
-    ROUND(c.top10_concentration_pct, 4) AS top10_concentration_pct,
-    ROUND(p.collateral_coverage_pct, 4) AS collateral_coverage_pct
+    ROUND(CAST(p.total_ead AS NUMERIC), 2) AS total_ead,
+    ROUND(CAST(p.npl_ratio_pct AS NUMERIC), 4) AS npl_ratio_pct,
+    ROUND(CAST(p.el_rate_pct AS NUMERIC), 4) AS el_rate_pct,
+    ROUND(CAST(p.stage2_share_pct AS NUMERIC), 4) AS stage2_share_pct,
+    ROUND(CAST(p.high_risk_share_pct AS NUMERIC), 4) AS high_risk_share_pct,
+    ROUND(CAST(c.top10_concentration_pct AS NUMERIC), 4) AS top10_concentration_pct,
+    ROUND(CAST(p.collateral_coverage_pct AS NUMERIC), 4) AS collateral_coverage_pct
 FROM period_totals p
 JOIN top10_concentration c ON p.reporting_date = c.reporting_date
 ORDER BY p.reporting_date ASC;
@@ -59,7 +59,7 @@ SELECT
     reporting_date,
     kri_code,
     kri_name,
-    ROUND(kri_value, 4) AS kri_value,
+    ROUND(CAST(kri_value AS NUMERIC), 4) AS kri_value,
     unit,
     green_threshold,
     amber_threshold,
@@ -79,13 +79,16 @@ SELECT
     reporting_date,
     kri_code,
     kri_name,
-    ROUND(kri_value, 4) AS kri_value,
+    ROUND(CAST(kri_value AS NUMERIC), 4) AS kri_value,
     ROUND(
-        LAG(kri_value) OVER (PARTITION BY kri_code ORDER BY reporting_date ASC),
+        CAST(LAG(kri_value) OVER (PARTITION BY kri_code ORDER BY reporting_date ASC) AS NUMERIC),
         4
     ) AS prev_kri_value,
     ROUND(
-        kri_value - LAG(kri_value) OVER (PARTITION BY kri_code ORDER BY reporting_date ASC),
+        CAST(
+            kri_value - LAG(kri_value) OVER (PARTITION BY kri_code ORDER BY reporting_date ASC)
+            AS NUMERIC
+        ),
         4
     ) AS qoq_change,
     LAG(alert_status) OVER (
@@ -100,13 +103,16 @@ SELECT
     reporting_date,
     segment,
     COUNT(*) AS exposure_count,
-    ROUND(SUM(ead), 2) AS total_ead,
-    ROUND(SUM(pd * ead) / SUM(ead), 6) AS weighted_pd,
-    ROUND(SUM(lgd * ead) / SUM(ead), 6) AS weighted_lgd,
-    ROUND(SUM(expected_loss), 2) AS total_expected_loss,
-    ROUND(100.0 * SUM(expected_loss) / SUM(ead), 4) AS el_rate_pct,
+    ROUND(CAST(SUM(ead) AS NUMERIC), 2) AS total_ead,
+    ROUND(CAST(SUM(pd * ead) / SUM(ead) AS NUMERIC), 6) AS weighted_pd,
+    ROUND(CAST(SUM(lgd * ead) / SUM(ead) AS NUMERIC), 6) AS weighted_lgd,
+    ROUND(CAST(SUM(expected_loss) AS NUMERIC), 2) AS total_expected_loss,
+    ROUND(CAST(100.0 * SUM(expected_loss) / SUM(ead) AS NUMERIC), 4) AS el_rate_pct,
     ROUND(
-        100.0 * SUM(CASE WHEN is_default = 1 THEN ead ELSE 0.0 END) / SUM(ead),
+        CAST(
+            100.0 * SUM(CASE WHEN is_default = 1 THEN ead ELSE 0.0 END) / SUM(ead)
+            AS NUMERIC
+        ),
         4
     ) AS npl_ratio_pct
 FROM portfolio_exposures
@@ -126,14 +132,17 @@ SELECT
     s.reporting_date,
     s.scenario_name,
     s.segment,
-    ROUND(s.total_ead, 2) AS total_ead,
-    ROUND(s.stressed_pd_avg, 6) AS stressed_pd_avg,
-    ROUND(s.stressed_lgd_avg, 6) AS stressed_lgd_avg,
-    ROUND(s.expected_loss, 2) AS expected_loss,
-    ROUND(s.unexpected_loss, 2) AS unexpected_loss,
-    ROUND(s.el_rate, 4) AS el_rate,
-    ROUND(s.capital_impact_ratio, 4) AS capital_impact_ratio,
-    ROUND(s.expected_loss - b.base_expected_loss, 2) AS incremental_el_vs_baseline
+    ROUND(CAST(s.total_ead AS NUMERIC), 2) AS total_ead,
+    ROUND(CAST(s.stressed_pd_avg AS NUMERIC), 6) AS stressed_pd_avg,
+    ROUND(CAST(s.stressed_lgd_avg AS NUMERIC), 6) AS stressed_lgd_avg,
+    ROUND(CAST(s.expected_loss AS NUMERIC), 2) AS expected_loss,
+    ROUND(CAST(s.unexpected_loss AS NUMERIC), 2) AS unexpected_loss,
+    ROUND(CAST(s.el_rate AS NUMERIC), 4) AS el_rate,
+    ROUND(CAST(s.capital_impact_ratio AS NUMERIC), 4) AS capital_impact_ratio,
+    ROUND(
+        CAST(s.expected_loss - COALESCE(b.base_expected_loss, 0.0) AS NUMERIC),
+        2
+    ) AS incremental_el_vs_baseline
 FROM stress_test_results s
 LEFT JOIN baseline_el b
     ON s.reporting_date = b.reporting_date AND s.segment = b.segment

@@ -6,9 +6,11 @@ import argparse
 from pathlib import Path
 from typing import Any
 
+from src.alert_dispatcher import dispatch_kri_alerts
 from src.config import DEFAULT_EXEC_REPORT_DIR
 from src.etl import run_etl
 from src.kri_engine import run_kri_monitoring
+from src.model_validation import run_model_validation
 from src.report_generator import generate_reports
 from src.stress_test import run_stress_test
 
@@ -41,11 +43,22 @@ def run_full_pipeline(
         output_dir=report_dir,
         basename="executive_risk_report",
     )
+    validation_result = run_model_validation(
+        database_url=database_url,
+        report_path=report_dir / "model_validation_report.md",
+    )
+    alert_result = dispatch_kri_alerts(
+        database_url=database_url,
+        output_path=report_dir / "kri_alerts_payload.json",
+        send=False,
+    )
     return {
         "etl": etl_result,
         "kri": kri_result,
         "stress": stress_result,
         "reports": report_result,
+        "validation": validation_result,
+        "alerts": alert_result,
     }
 
 
@@ -82,6 +95,14 @@ def main() -> None:
     )
     print(
         f"Reports: md={out['reports']['markdown_path']} html={out['reports']['html_path']}"
+    )
+    print(
+        f"Validation: pd_psi={out['validation']['pd_psi']['psi']} "
+        f"({out['validation']['pd_psi']['status']}) "
+        f"auc={out['validation']['pd_backtest']['roc_auc']}"
+    )
+    print(
+        f"Alerts: count={out['alerts']['alert_count']} mode={out['alerts']['mode']}"
     )
 
 

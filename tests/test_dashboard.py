@@ -13,6 +13,7 @@ from dashboard.app import (
     build_kri_trend_figure,
     build_segment_el_figure,
     build_stress_comparison_figure,
+    build_transition_heatmap,
     load_dashboard_data,
 )
 from src.etl import run_etl
@@ -52,11 +53,19 @@ def test_dashboard_data_and_plotly_figures(tmp_path: Path, tmp_db_url: str) -> N
         data["segment_breakdown"]["reporting_date"].astype(str) == latest_date
     ]
 
+    import pandas as pd
+
+    sample_mat = pd.DataFrame(
+        [[80.0, 15.0, 5.0], [10.0, 70.0, 20.0], [0.0, 5.0, 95.0]],
+        index=["Stage_1", "Stage_2", "Stage_3"],
+        columns=["Stage_1", "Stage_2", "Stage_3"],
+    )
     for fig in (
         build_kri_trend_figure(data["kri_history"], "KRI_NPL_RATIO"),
         build_stress_comparison_figure(stress_all),
         build_capital_impact_figure(stress_all),
         build_segment_el_figure(seg_df),
+        build_transition_heatmap(sample_mat, "Stage Transition"),
     ):
         assert isinstance(fig, go.Figure)
         assert len(fig.data) >= 1
@@ -75,4 +84,4 @@ def test_streamlit_apptest_smoke(
     at.run(timeout=20)
     assert not at.exception
     assert len(at.metric) >= 5
-    assert len(at.tabs) == 4
+    assert len(at.tabs) == 5

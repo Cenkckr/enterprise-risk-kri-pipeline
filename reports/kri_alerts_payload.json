@@ -1,0 +1,118 @@
+{
+  "generated_at": "2026-12-28T16:47:32+00:00",
+  "reporting_date": "2026-06-30",
+  "alert_count": 5,
+  "alerts": [
+    {
+      "kri_code": "KRI_COLLATERAL_COV",
+      "kri_name": "Teminat Karşılama Oranı (%)",
+      "kri_value": 87.836,
+      "prev_alert_status": "AMBER",
+      "alert_status": "RED",
+      "trigger_type": "ESCALATION",
+      "qoq_change": -1.133
+    },
+    {
+      "kri_code": "KRI_EL_RATE",
+      "kri_name": "Beklenen Kayıp Oranı (EL / EAD %)",
+      "kri_value": 4.7571,
+      "prev_alert_status": "AMBER",
+      "alert_status": "RED",
+      "trigger_type": "ESCALATION",
+      "qoq_change": 1.4967
+    },
+    {
+      "kri_code": "KRI_HIGH_RISK_SHARE",
+      "kri_name": "Yüksek Riskli Derece Payı (B/CCC/D %)",
+      "kri_value": 30.6459,
+      "prev_alert_status": "AMBER",
+      "alert_status": "RED",
+      "trigger_type": "ESCALATION",
+      "qoq_change": 8.3603
+    },
+    {
+      "kri_code": "KRI_NPL_RATIO",
+      "kri_name": "NPL / Temerrüt Oranı (EAD %)",
+      "kri_value": 6.1836,
+      "prev_alert_status": "AMBER",
+      "alert_status": "RED",
+      "trigger_type": "ESCALATION",
+      "qoq_change": 2.4124
+    },
+    {
+      "kri_code": "KRI_STAGE2_SHARE",
+      "kri_name": "IFRS 9 Stage 2 Payı (EAD %)",
+      "kri_value": 13.8092,
+      "prev_alert_status": "AMBER",
+      "alert_status": "RED",
+      "trigger_type": "ESCALATION",
+      "qoq_change": 4.3226
+    }
+  ],
+  "slack_blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "KRI Risk Alerts — 2026-06-30 (5 active triggers)"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "[ESCALATION] KRI_COLLATERAL_COV (Teminat Karşılama Oranı (%)): 87.84 (AMBER -> RED)"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "[ESCALATION] KRI_EL_RATE (Beklenen Kayıp Oranı (EL / EAD %)): 4.76 (AMBER -> RED)"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "[ESCALATION] KRI_HIGH_RISK_SHARE (Yüksek Riskli Derece Payı (B/CCC/D %)): 30.65 (AMBER -> RED)"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "[ESCALATION] KRI_NPL_RATIO (NPL / Temerrüt Oranı (EAD %)): 6.18 (AMBER -> RED)"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "[ESCALATION] KRI_STAGE2_SHARE (IFRS 9 Stage 2 Payı (EAD %)): 13.81 (AMBER -> RED)"
+      }
+    }
+  ],
+  "teams_facts": [
+    {
+      "name": "KRI_COLLATERAL_COV",
+      "value": "[ESCALATION] KRI_COLLATERAL_COV (Teminat Karşılama Oranı (%)): 87.84 (AMBER -> RED)"
+    },
+    {
+      "name": "KRI_EL_RATE",
+      "value": "[ESCALATION] KRI_EL_RATE (Beklenen Kayıp Oranı (EL / EAD %)): 4.76 (AMBER -> RED)"
+    },
+    {
+      "name": "KRI_HIGH_RISK_SHARE",
+      "value": "[ESCALATION] KRI_HIGH_RISK_SHARE (Yüksek Riskli Derece Payı (B/CCC/D %)): 30.65 (AMBER -> RED)"
+    },
+    {
+      "name": "KRI_NPL_RATIO",
+      "value": "[ESCALATION] KRI_NPL_RATIO (NPL / Temerrüt Oranı (EAD %)): 6.18 (AMBER -> RED)"
+    },
+    {
+      "name": "KRI_STAGE2_SHARE",
+      "value": "[ESCALATION] KRI_STAGE2_SHARE (IFRS 9 Stage 2 Payı (EAD %)): 13.81 (AMBER -> RED)"
+    }
+  ]
+}

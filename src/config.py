@@ -18,6 +18,8 @@ DEFAULT_QUARANTINE_CSV: Path = PROJECT_ROOT / "data" / "quarantined_rows.csv"
 DEFAULT_DQ_REPORT_PATH: Path = PROJECT_ROOT / "reports" / "phase1_data_quality_report.md"
 DEFAULT_PHASE2_REPORT_PATH: Path = PROJECT_ROOT / "reports" / "phase2_kri_stress_report.md"
 DEFAULT_EXEC_REPORT_DIR: Path = PROJECT_ROOT / "reports"
+DEFAULT_MODEL_VAL_REPORT_PATH: Path = PROJECT_ROOT / "reports" / "model_validation_report.md"
+DEFAULT_ALERT_PAYLOAD_PATH: Path = PROJECT_ROOT / "reports" / "kri_alerts_payload.json"
 
 REPORTING_DATES: tuple[str, ...] = (
     "2025-03-31",

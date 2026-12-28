@@ -4,6 +4,24 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-28 19:48] — Faz 6: PostgreSQL 16 Düzeltmesi, Model Validasyon, LendingClub Adaptörü, Alarm Dağıtıcısı & Streamlit Cloud
+- **Durum:** Tamamlandı
+- **Değişen / Eklenen Dosyalar:**
+  - `sql/bi_views.sql`, `sql/kri_queries.sql` (tüm `ROUND` çağrıları `ROUND(CAST(... AS NUMERIC), n)` ile PostgreSQL 16 uyumlu hale getirildi)
+  - `src/model_validation.py` (PSI drift, IFRS 9/rating geçiş matrisi, PD backtesting, Brier, ROC-AUC/Gini)
+  - `src/adapters/__init__.py`, `src/adapters/lending_club.py`, `data/sample_lending_club.csv` (20 satırlık açık veri örneği)
+  - `src/alert_dispatcher.py` (Slack/Teams webhook JSON payload, varsayılan `dry-run`)
+  - `.streamlit/config.toml`, `dashboard/app.py` (5. sekme: Model Validasyonu & Migrasyon), `src/run_all.py`, `src/config.py`, `.gitignore`, `README.md`
+  - `tests/test_dashboard.py`, `tests/test_phase6_validation_adapters_alerts.py`
+  - Raporlar: `reports/model_validation_report.md`, `reports/kri_alerts_payload.json`
+- **Gerçek Doğrulama Çıktıları:**
+  - `src.run_all --generate` → `ETL: 3002/2988/14 score=98.03 PASS`, `KRI: 37`, `Stress: 18`, `Validation: pd_psi=0.2356 (MODERATE_DRIFT) auc=1.0`, `Alerts: count=5 mode=dry_run`
+  - `pytest -v` → `31 passed in 4.63s`
+  - `ruff check src dashboard tests` → `All checks passed!`
+  - `mypy src dashboard tests` → `Success: no issues found in 27 source files`
+
+---
+
 ## [2026-12-28 15:02] — Faz 5: GitHub Actions CI, Power BI/DAX ve Canlı What-If / Ters Stres Testi
 - **Durum:** Tamamlandı
 - **Değişen / Eklenen Dosyalar:**

@@ -1,7 +1,7 @@
 # Kurumsal Risk, KRI ve Stres Testi Yönetim Raporu (2026-06-30)
 
 - **Raporlama Dönemi:** `2026-06-30`
-- **Üretim Zamanı (UTC):** `2026-12-28T12:02:00+00:00`
+- **Üretim Zamanı (UTC):** `2026-12-28T16:47:32+00:00`
 
 ## 1. Yönetici Özeti
 
@@ -68,7 +68,7 @@
 
 ## 6. Veri Kalitesi ve Karantina Özeti
 
-- **Son ETL Çalışması:** `ETL-20261228T120200Z-91a57f` (`2026-12-28T12:02:00+00:00`)
+- **Son ETL Çalışması:** `ETL-20261228T164731Z-efb35b` (`2026-12-28T16:47:31+00:00`)
 - **Satır Dağılımı:** Toplam 3002 | Temiz 2988 | Karantina 14
 - **Kalite Skoru / Durum:** **98.03** (`PASS`)
 

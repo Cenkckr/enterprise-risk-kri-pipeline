@@ -24,6 +24,7 @@ from src.db import (  # noqa: E402
 )
 from src.etl import run_etl  # noqa: E402
 from src.kri_engine import run_kri_monitoring  # noqa: E402
+from src.model_validation import run_model_validation  # noqa: E402
 from src.report_generator import (  # noqa: E402
     collect_report_context,
     render_html_report,
@@ -250,6 +251,29 @@ def build_capital_impact_figure(stress_all_df: pd.DataFrame) -> go.Figure:
     return fig
 
 
+def build_transition_heatmap(matrix_df: pd.DataFrame, title: str) -> go.Figure:
+    """Build a row-normalized (%) transition matrix heatmap."""
+    fig = go.Figure(
+        data=go.Heatmap(
+            z=matrix_df.to_numpy(dtype=float),
+            x=[str(c) for c in matrix_df.columns],
+            y=[str(i) for i in matrix_df.index],
+            colorscale="Blues",
+            text=[[f"{float(v):.1f}%" for v in row] for row in matrix_df.to_numpy(dtype=float)],
+            texttemplate="%{text}",
+            hovertemplate="Kaynak: %{y}<br>Hedef: %{x}<br>Oran: %{z:.2f}%<extra></extra>",
+        )
+    )
+    fig.update_layout(
+        title=title,
+        xaxis_title="Hedef",
+        yaxis_title="Kaynak",
+        height=340,
+        margin={"l": 20, "r": 20, "t": 48, "b": 20},
+    )
+    return fig
+
+
 def build_segment_el_figure(segment_df: pd.DataFrame) -> go.Figure:
     """Build segment risk bar chart showing expected loss rate (%) and NPL ratio (%)."""
     fig = go.Figure()
@@ -395,12 +419,13 @@ def render_dashboard() -> None:
     c4.metric("Aktif KRI Alarmları", f"{red_n + amber_n}", f"{red_n} RED / {amber_n} AMBER")
     c5.metric("Veri Kalitesi Skoru", dq_score_str, dq_delta)
 
-    tab_kri, tab_stress, tab_seg, tab_dq = st.tabs(
+    tab_kri, tab_stress, tab_seg, tab_dq, tab_val = st.tabs(
         [
             "KRI Trafik Işığı & Trendler",
             "Stres Testi Simülasyonu",
             "Portföy & Segment Riski",
             "Veri Kalitesi & Karantina",
+            "Model Validasyonu & Migrasyon",
         ]
     )
 
@@ -555,6 +580,28 @@ def render_dashboard() -> None:
 
             latest_issues = data["dq_issues"][data["dq_issues"]["run_id"] == latest["run_id"]]
             st.dataframe(latest_issues, use_container_width=True, hide_index=True)
+
+    with tab_val:
+        val = run_model_validation(report_path=None)
+        bt = val["pd_backtest"]
+        st.subheader(
+            f"Model Validasyonu ({val['baseline_date']} → {val['latest_date']})"
+        )
+        v1, v2, v3, v4 = st.columns(4)
+        v1.metric("PD PSI", f"{val['pd_psi']['psi']:.4f}", str(val["pd_psi"]["status"]))
+        v2.metric("EAD PSI", f"{val['ead_psi']['psi']:.4f}", str(val["ead_psi"]["status"]))
+        v3.metric("Brier Score", f"{bt['brier_score']:.6f}")
+        v4.metric("ROC-AUC / Gini", f"{bt['roc_auc']} / {bt['gini']}")
+
+        st.plotly_chart(
+            build_transition_heatmap(
+                val["stage_transition"],
+                f"IFRS 9 Stage Geçiş Matrisi ({val['prev_date']} → {val['latest_date']})",
+            ),
+            use_container_width=True,
+        )
+        st.subheader("İç Derece Bazlı PD Backtesting")
+        st.dataframe(bt["by_rating"], use_container_width=True, hide_index=True)
 
 
 if __name__ == "__main__":

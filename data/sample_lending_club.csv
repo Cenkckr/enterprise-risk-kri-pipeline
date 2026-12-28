@@ -1,0 +1,21 @@
+id,member_id,loan_amnt,int_rate,grade,purpose,addr_state,loan_status,home_ownership
+100001,200001,15000,7.49%,A,debt_consolidation,NY,Current,MORTGAGE
+100002,200002,28000,11.99%,B,small_business,CA,Current,OWN
+100003,200003,12000,13.56%,C,credit_card,TX,Current,RENT
+100004,200004,35000,16.29%,D,home_improvement,FL,Late (31-120 days),MORTGAGE
+100005,200005,8500,19.48%,E,car,IL,Charged Off,RENT
+100006,200006,22000,9.75%,B,house,MA,Current,MORTGAGE
+100007,200007,40000,22.90%,F,small_business,GA,Default,OWN
+100008,200008,16500,14.30%,C,medical,OH,In Grace Period,RENT
+100009,200009,10000,6.89%,A,major_purchase,WA,Current,OWN
+100010,200010,18000,17.27%,D,debt_consolidation,NJ,Late (16-30 days),RENT
+100011,200011,25000,12.69%,C,small_business,CO,Current,MORTGAGE
+100012,200012,9200,10.16%,B,renewable_energy,OR,Current,RENT
+100013,200013,31000,18.99%,E,house,AZ,Late (31-120 days),MORTGAGE
+100014,200014,14000,13.11%,C,credit_card,MI,Current,RENT
+100015,200015,20000,24.50%,G,debt_consolidation,NY,Charged Off,RENT
+100016,200016,42000,8.90%,A,home_improvement,CA,Current,MORTGAGE
+100017,200017,11500,15.61%,D,car,TX,Current,RENT
+100018,200018,27500,12.29%,B,small_business,FL,Current,OWN
+100019,200019,19000,19.99%,E,medical,IL,Default,RENT
+100020,200020,13200,10.99%,B,major_purchase,WA,Current,MORTGAGE

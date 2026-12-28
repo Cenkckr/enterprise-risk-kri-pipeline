@@ -24,7 +24,7 @@ SELECT
     interest_rate,
     is_default,
     CASE
-        WHEN ead > 0 THEN ROUND(100.0 * collateral_value / ead, 4)
+        WHEN ead > 0 THEN ROUND(CAST(100.0 * collateral_value / ead AS NUMERIC), 4)
         ELSE 0.0
     END AS collateral_coverage_pct,
     CASE WHEN internal_rating IN ('B', 'CCC', 'D') THEN 1 ELSE 0 END AS is_high_risk,
@@ -44,7 +44,7 @@ SELECT
     MIN(p.sector) AS sector,
     MIN(p.region) AS region,
     COUNT(*) AS exposure_count,
-    ROUND(SUM(p.ead), 2) AS total_ead
+    ROUND(CAST(SUM(p.ead) AS NUMERIC), 2) AS total_ead
 FROM portfolio_exposures p
 JOIN latest_period lp ON p.reporting_date = lp.max_date
 GROUP BY p.obligor_id;
@@ -57,18 +57,21 @@ SELECT
     kri_code,
     kri_name,
     unit,
-    ROUND(kri_value, 4) AS kri_value,
+    ROUND(CAST(kri_value AS NUMERIC), 4) AS kri_value,
     green_threshold,
     amber_threshold,
     red_threshold,
     direction,
     alert_status,
     ROUND(
-        LAG(kri_value) OVER (PARTITION BY kri_code ORDER BY reporting_date ASC),
+        CAST(LAG(kri_value) OVER (PARTITION BY kri_code ORDER BY reporting_date ASC) AS NUMERIC),
         4
     ) AS prev_kri_value,
     ROUND(
-        kri_value - LAG(kri_value) OVER (PARTITION BY kri_code ORDER BY reporting_date ASC),
+        CAST(
+            kri_value - LAG(kri_value) OVER (PARTITION BY kri_code ORDER BY reporting_date ASC)
+            AS NUMERIC
+        ),
         4
     ) AS qoq_change,
     CASE WHEN alert_status IN ('RED', 'AMBER') THEN 1 ELSE 0 END AS is_breach
@@ -90,14 +93,17 @@ SELECT
     s.reporting_date,
     s.scenario_name,
     s.segment,
-    ROUND(s.total_ead, 2) AS total_ead,
-    ROUND(s.stressed_pd_avg, 6) AS stressed_pd_avg,
-    ROUND(s.stressed_lgd_avg, 6) AS stressed_lgd_avg,
-    ROUND(s.expected_loss, 2) AS expected_loss,
-    ROUND(s.unexpected_loss, 2) AS unexpected_loss,
-    ROUND(s.el_rate, 4) AS el_rate,
-    ROUND(s.capital_impact_ratio, 4) AS capital_impact_ratio,
-    ROUND(s.expected_loss - COALESCE(b.base_expected_loss, 0.0), 2) AS incremental_el_vs_baseline
+    ROUND(CAST(s.total_ead AS NUMERIC), 2) AS total_ead,
+    ROUND(CAST(s.stressed_pd_avg AS NUMERIC), 6) AS stressed_pd_avg,
+    ROUND(CAST(s.stressed_lgd_avg AS NUMERIC), 6) AS stressed_lgd_avg,
+    ROUND(CAST(s.expected_loss AS NUMERIC), 2) AS expected_loss,
+    ROUND(CAST(s.unexpected_loss AS NUMERIC), 2) AS unexpected_loss,
+    ROUND(CAST(s.el_rate AS NUMERIC), 4) AS el_rate,
+    ROUND(CAST(s.capital_impact_ratio AS NUMERIC), 4) AS capital_impact_ratio,
+    ROUND(
+        CAST(s.expected_loss - COALESCE(b.base_expected_loss, 0.0) AS NUMERIC),
+        2
+    ) AS incremental_el_vs_baseline
 FROM stress_test_results s
 LEFT JOIN baseline_ref b
     ON s.reporting_date = b.reporting_date AND s.segment = b.segment;

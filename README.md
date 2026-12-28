@@ -133,7 +133,13 @@ docker build -f docker/Dockerfile -t enterprise-risk-kri-pipeline .
 docker run --rm -p 8501:8501 enterprise-risk-kri-pipeline
 ```
 
-> **Doğrulama Notu:** `docker compose config --quiet` YAML doğrulaması çalıştırılmıştır. Bu ortamda Docker Desktop daemon çalışmadığı için canlı `docker build` / `docker compose up` imaj derleme süresi **ölçülmedi (Docker Desktop daemon çalışmıyor)**.
+> **Doğrulama Notu:** GitHub Actions CI (`lint-typecheck-test`, `postgres-integration`, `docker-build`) üzerinde `docker build` ve konteyner smoke testi canlı doğrulanmıştır (koşum: `52297636730`, `Docker Image Build & Smoke: 51s`).
+
+### D) Streamlit Community Cloud Canlı Demo Yayını (3 Adım)
+
+1. https://share.streamlit.io adresinde GitHub hesabınızla giriş yapın.
+2. **New app** → Repository: `Cenkckr/enterprise-risk-kri-pipeline`, Branch: `main`, Main file path: `dashboard/app.py` seçin.
+3. **Deploy** butonuna tıklayın (`.streamlit/config.toml` koyu temayı ve `ensure_pipeline_data()` boş veritabanında otomatik kurulumu sağlar).
 
 ---
 
@@ -157,11 +163,15 @@ enterprise-risk-kri-pipeline/
 │   ├── quality_checks.py        # Şema, tip, eksik, mükerrer, IQR ve IFRS 9 tutarlılık motoru
 │   ├── etl.py                   # Ham ingest -> doğrulama -> karantina -> DB yükleme
 │   ├── kri_engine.py            # KRI eşik değerlendirme (GREEN/AMBER/RED) & geçmiş kayıt
-│   ├── stress_test.py           # Baz / Olumsuz / Aşırı Olumsuz + Vasicek %99.9 UL motoru
+│   ├── stress_test.py           # Baz / Olumsuz / Aşırı Olumsuz + What-If / Reverse Stress
+│   ├── model_validation.py      # PSI drift, IFRS 9/rating geçiş matrisi ve PD backtesting
+│   ├── alert_dispatcher.py      # Slack/Teams webhook JSON alarm dağıtıcısı (dry-run varsayılan)
 │   ├── report_generator.py      # Otomatik dönemlik Markdown & CDN'siz HTML rapor üretici
-│   └── run_all.py               # Tek komut uçtan uca orkestratör
+│   ├── adapters/lending_club.py # Açık LendingClub CSV -> kanonik 15 kolon adaptörü
+│   └── run_all.py               # Tek komut uçtan uca 6 aşamalı orkestratör
+├── .streamlit/config.toml       # Streamlit Community Cloud koyu tema yapılandırması
 ├── dashboard/
-│   └── app.py                   # 5 KPI kartlı, 4 sekmeli Streamlit + Plotly yönetim paneli
+│   └── app.py                   # 5 KPI kartlı, 5 sekmeli Streamlit + Plotly yönetim paneli
 ├── docker/
 │   └── Dockerfile               # Non-root python:3.12-slim + healthcheck imajı
 ├── docs/screenshots/            # Gerçek dashboard ve HTML rapor ekran görüntüleri
