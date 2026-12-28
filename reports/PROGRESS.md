@@ -4,6 +4,25 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-28 14:09] — Faz 4: Tek Komut Boru Hattı, Docker Paketleme, Ekran Görüntüleri ve README
+- **Durum:** Tamamlandı (`docker build` daemon kapalı olduğu için `"ölçülmedi"`)
+- **Ekran Görüntüleri:** `docs/screenshots/dashboard_overview.png` (165 KB), `docs/screenshots/executive_report_html.png` (140 KB)
+- **Değişen / Eklenen Dosyalar:**
+  - `src/run_all.py`, `docker/Dockerfile`, `docker-compose.yml`, `.dockerignore`, `AGENTS.md`
+  - `README.md` (6 zorunlu başlık, gerçek ölçülmüş metrikler ve ekran görüntüleri)
+  - `docs/screenshots/dashboard_overview.png`, `docs/screenshots/executive_report_html.png`
+  - `tests/test_phase4_packaging.py`
+  - Güncellenen raporlar: `reports/phase1_data_quality_report.md`, `reports/phase2_kri_stress_report.md`, `reports/executive_risk_report.{md,html}`
+- **Gerçek Doğrulama Çıktıları:**
+  - `src.run_all --generate` → `ETL: total=3002 valid=2988 quarantined=14 score=98.03 status=PASS`, `KRI: latest=2026-06-30 total=37 G=9 A=18 R=10`, `Stress: date=2026-06-30 saved_rows=18`
+  - `pytest -v` → `22 passed in 2.94s`
+  - `ruff check src dashboard tests` → `All checks passed!`
+  - `mypy src dashboard tests` → `Success: no issues found in 21 source files`
+  - `docker compose config --quiet` → exit `0`
+  - `docker build` → **ölçülmedi (Docker Desktop daemon çalışmıyor)**
+
+---
+
 ## [2026-12-28 13:54] — Faz 3: Otomatik Rapor Üretici ve Streamlit Yönetim Paneli
 - **Durum:** Tamamlandı
 - **Raporlar:** [executive_risk_report.md](executive_risk_report.md), [executive_risk_report.html](executive_risk_report.html)

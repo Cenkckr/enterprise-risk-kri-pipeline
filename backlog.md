@@ -9,8 +9,8 @@
 ## 🚀 Aktif / Yürütülen Görev (In Progress)
 *(Şu an üzerinde çalışılan tek odak görevi)*
 
-- **Aktif Görev:** Yok (Faz 3 Rapor Üretici ve Streamlit Yönetim Paneli tamamlandı).
-- **Sonraki Odak:** Faz 4 — Docker Paketleme (`docker/Dockerfile`), `README.md` (6 zorunlu başlık) ve tam uçtan uca doğrulama
+- **Aktif Görev:** Yok (Faz 1–4 tamamlandı).
+- **Sonraki Odak:** Uzak depoya `git push`, Docker Desktop açıkken canlı `docker build` doğrulaması ve (isteğe bağlı) GitHub reposunu `public` yapma
 
 ---
 
@@ -33,13 +33,14 @@
 ## 📋 Bekleyen Görevler (Backlog Items)
 *(Öncelik sırasına göre planlanan geliştirmeler)*
 
-- [ ] 1. Faz 4: Docker paketleme (`docker/Dockerfile`), `README.md` (6 zorunlu başlık) ve tam doğrulama
+- *(Tüm planlanan fazlar tamamlandı.)*
 
 ---
 
 ## ✅ Tamamlanan Görevler Arşivi (Done)
 *(Yalnızca son 8 görev — detaylar ve eskiler `reports/PROGRESS.md` içinde)*
 
+- [x] **[2026-12-28 14:09] Faz 4 — Paketleme, Ekran Görüntüleri ve README:** `src/run_all.py`, `docker/Dockerfile`, `docker-compose.yml`, `.dockerignore`, `docs/screenshots/*.png`, `README.md` (6 zorunlu başlık) ve `tests/test_phase4_packaging.py` eklendi; `pytest` 22/22, `ruff`, `mypy` (21 dosya) ve `docker compose config` temiz geçti (`docker build`: Docker Desktop daemon kapalı olduğu için ölçülmedi).
 - [x] **[2026-12-28 13:54] Faz 3 — Rapor Üretici ve Dashboard:** `src/report_generator.py` (Markdown + bağımsız HTML), `dashboard/app.py` (Streamlit + Plotly, 4 sekme, canlı indirme) ve 4 yeni test eklendi; `executive_risk_report.{md,html}` üretildi, `pytest` 19/19 (AppTest dahil), `ruff` ve `mypy` temiz geçti.
 - [x] **[2026-12-28 13:47] Faz 2 — KRI ve Stres Testi:** `sql/kri_queries.sql` (5 ANSI SQL sorgusu), `src/kri_engine.py`, `src/stress_test.py` (Basel ASRF Vasicek %99.9) ve 6 yeni test eklendi; 37 KRI (9G/18A/10R), 18 stres sonucu (`Baseline` EL 35.69M → `Severely_Adverse` 110.28M), `pytest` 15/15, `ruff` ve `mypy` temiz geçti.
 - [x] **[2026-12-28 13:04] Faz 1 — ETL ve Veri Kalitesi:** `sql/schema.sql`, `src/{config,db,data_generator,quality_checks,etl}.py` ve `tests/` kuruldu; 3002 satır → 2988 temiz / 14 karantina (`quality_score=98.03`, `PASS`), `pytest` 9/9, `ruff` ve `mypy` temiz geçti.

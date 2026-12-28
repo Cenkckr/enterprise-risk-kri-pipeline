@@ -1,8 +1,8 @@
 # Faz 2 — KRI Eşik Alarmları ve Stres Testi Raporu
 
 - **Raporlama Dönemi:** `2026-06-30`
-- **Stres Testi Çalışma Kimliği (`run_id`):** `STR-20261228T104742Z-76e3f9`
-- **Zaman Damgası (UTC):** `2026-12-28T10:47:42+00:00`
+- **Stres Testi Çalışma Kimliği (`run_id`):** `STR-20261228T110808Z-e47d37`
+- **Zaman Damgası (UTC):** `2026-12-28T11:08:08+00:00`
 
 ## 1. Son Dönem KRI Göstergeleri
 

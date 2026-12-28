@@ -1,7 +1,7 @@
 # Faz 1 — Veri Kalite Raporu
 
-- **Çalışma Kimliği (`run_id`):** `ETL-20261228T100408Z-1564a5`
-- **Zaman Damgası (UTC):** `2026-12-28T10:04:08+00:00`
+- **Çalışma Kimliği (`run_id`):** `ETL-20261228T110808Z-5a1160`
+- **Zaman Damgası (UTC):** `2026-12-28T11:08:08+00:00`
 - **Kaynak Dosya:** `C:\Users\USER\Desktop\riskboruhatti\data\raw_portfolio.csv`
 - **Durum:** **PASS**
 - **Kalite Skoru:** **98.03 / 100.00**

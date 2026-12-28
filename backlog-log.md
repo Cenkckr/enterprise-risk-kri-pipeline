@@ -10,7 +10,7 @@
 ## 📝 Canlı Çalışma Notları (Active Workspace Log)
 *(Aktif görev yürütülürken buraya yazılır; görev doğrulanıp kapanınca aşağıdaki 4 satıra sıfırlanır)*
 
-- **Son Tamamlanan Görev:** Faz 3 — Otomatik Rapor Üretici ve Streamlit Yönetim Paneli (2026-12-28 13:54)
-- **Son Güncelleme:** 2026-12-28 13:54
-- **Doğrulama Özeti:** `executive_risk_report.{md,html}` üretildi (2026-06-30, 5R/1A/1G, 3 stres senaryosu, DQ PASS), `pytest` 19 passed (AppTest dahil), `ruff` temiz, `mypy` 19 dosya 0 hata.
+- **Son Tamamlanan Görev:** Faz 4 — Tek Komut Boru Hattı, Docker Paketleme, Ekran Görüntüleri ve README (2026-12-28 14:09)
+- **Son Güncelleme:** 2026-12-28 14:09
+- **Doğrulama Özeti:** `src.run_all --generate` temiz, `pytest` 22 passed, `ruff` temiz, `mypy` 21 dosya 0 hata, `docker compose config --quiet` exit 0 (`docker build`: daemon kapalı, ölçülmedi).
 - **Durum:** Hazır / Temiz

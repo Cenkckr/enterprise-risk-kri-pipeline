@@ -1,0 +1,164 @@
+# Otomatik Kurumsal Risk, Stres Testi ve KRI İzleme Boru Hattı
+
+*(Automated Enterprise Risk, Stress Testing & KRI Monitoring Pipeline)*
+
+Python 3.12, SQLAlchemy 2.x (PostgreSQL ve yerel SQLite fallback), Streamlit, Plotly ve Docker kullanılarak geliştirilmiş; uçtan uca tekrarlanabilir veri kalite denetimi, Anahtar Risk Göstergeleri (KRI) eşik alarmı, Basel ASRF (Vasicek %99.9) stres testi simülasyonu ve otomatik dönemlik yönetim raporlama platformudur.
+
+---
+
+## Problem Tanımı ve İş Amacı
+
+Kurumsal risk, kredi riski, model validasyonu ve veri mühendisliği/BI ekipleri dönemlik portföy izleme süreçlerinde üç temel zorlukla karşılaşır:
+
+1. **Dağınık ve hatalı ham risk verileri:** Eksik değerler, mükerrer pozisyon anahtarları, alan sınırı dışı PD/LGD/EAD kayıtları ve Basel/IFRS 9 tutarsızlıkları (ör. `DPD >= 90` olduğu halde Stage 1 ve `is_default = 0` görünmesi) raporlama güvenilirliğini bozar.
+2. **Geç fark edilen KRI eşik ihlalleri:** NPL oranı, beklenen kayıp (EL/EAD), Stage 2 payı, müşteri yoğunlaşması ve teminat karşılama gibi göstergelerin çeyreklik trendleri manuel tablolarda geç yakalanır.
+3. **Tekrarlanabilir stres testi ve yönetim raporlaması eksikliği:** Baz, olumsuz ve aşırı olumsuz makro senaryoların segment kırılımında simüle edilmesi ve yönetime sunulabilir Markdown/HTML çıktılara dönüştürülmesi zaman alır.
+
+Bu boru hattı; ham kredi portföyünü tek komutla (`python -m src.run_all`) doğrulayan, hatalı satırları karantinaya alan, taşınabilir ANSI SQL sorguları ile KRI trafik ışığı alarmları üreten, Basel ASRF stres testi çalıştıran ve hem etkileşimli Streamlit panelinde hem de bağımsız Markdown/HTML raporlarda sunan uçtan uca bir referans mimaridir.
+
+---
+
+## Veri Seti ve Kalite Kontrolleri
+
+- **Veri Kaynağı:** Varsayılan olarak tekrarlanabilir **sentetik kurumsal kredi riski portföy üreticisi** (`src/data_generator.py`, `seed=42`, `numpy.random.default_rng`) kullanılır. 6 çeyrek (`2025-03-31` – `2026-06-30`) × 500 pozisyon = 3.000 temel kayıt ve boru hattının karantina davranışını gerçekçi biçimde sınamak için 2 mükerrer PK dahil deterministik anomaliler (`3.002` ham satır) üretilir.
+- **Harici CSV Desteği:** Aynı 15 zorunlu kolonu içeren açık kredi riski veri setleri (`python -m src.etl --input <dosya.csv>`) doğrudan işlenebilir.
+- **Şema ve Karantina:** `sql/schema.sql` hem PostgreSQL hem SQLite ile uyumlu 5 tablo (`portfolio_exposures`, `data_quality_runs`, `data_quality_issues`, `kri_history`, `stress_test_results`) içerir. Ham CSV `dtype=str, keep_default_na=False` ile okunur; böylece tip hataları pandas tarafından gizlenmeden `src/quality_checks.py` tarafından yakalanır.
+
+### Gerçek Ölçülen ETL ve Veri Kalitesi Özeti (`seed=42`)
+
+| Metrik | Ölçülen Değer |
+| --- | ---: |
+| Toplam Ham Satır | 3,002 |
+| Geçerli (Temiz) Satır | 2,988 |
+| Karantinaya Alınan Satır | 14 |
+| Eksik Değer (`MISSING`) | 3 |
+| Aykırı / Sınır Dışı Değer (`OUTLIER` — 6 alan ihlali + 44 IQR `WARN`) | 50 |
+| Şema İhlali (`SCHEMA`) | 0 |
+| Tutarlılık İhlali (`CONSISTENCY` — 3 `ERROR` + 2 `WARN`) | 5 |
+| Kalite Skoru | **98.03 / 100.00** |
+| Durum | **PASS** |
+
+*Detaylı bulgu tablosu:* [`reports/phase1_data_quality_report.md`](reports/phase1_data_quality_report.md)
+
+---
+
+## Stres Testi ve KRI Metodolojisi
+
+### 1. KRI Trafik Işığı Eşikleri (`sql/kri_queries.sql` & `src/kri_engine.py`)
+
+Tüm portföy KRI hesaplamaları CTE ve pencere fonksiyonları (`ROW_NUMBER`, `LAG`) kullanan taşınabilir ANSI SQL sorgularında (`sql/kri_queries.sql`) tanımlanır.
+
+| KRI Kodu | Gösterge | Yön | Yeşil | Sarı | Kırmızı | 2026-06-30 Değeri | Durum |
+| --- | --- | --- | --- | --- | --- | ---: | --- |
+| `KRI_NPL_RATIO` | NPL / Temerrüt Oranı (EAD %) | `HIGHER_IS_WORSE` | `< 3.0` | `3.0–<5.0` | `>= 5.0` | 6.18% | **RED** |
+| `KRI_EL_RATE` | Beklenen Kayıp Oranı (EL / EAD %) | `HIGHER_IS_WORSE` | `< 2.5` | `2.5–<4.0` | `>= 4.0` | 4.76% | **RED** |
+| `KRI_STAGE2_SHARE` | IFRS 9 Stage 2 Payı (EAD %) | `HIGHER_IS_WORSE` | `< 8.0` | `8.0–<12.0` | `>= 12.0` | 13.81% | **RED** |
+| `KRI_HIGH_RISK_SHARE` | Yüksek Riskli Derece Payı (B/CCC/D %) | `HIGHER_IS_WORSE` | `< 18.0` | `18.0–<25.0` | `>= 25.0` | 30.65% | **RED** |
+| `KRI_TOP10_CONC` | İlk 10 Müşteri Yoğunlaşması (EAD %) | `HIGHER_IS_WORSE` | `< 40.0` | `40.0–<50.0` | `>= 50.0` | 45.88% | **AMBER** |
+| `KRI_COLLATERAL_COV` | Teminat Karşılama Oranı (%) | `LOWER_IS_WORSE` | `>= 90.0` | `88.0–<90.0` | `< 88.0` | 87.84% | **RED** |
+| `KRI_DQ_SCORE` | Veri Kalitesi Skoru | `LOWER_IS_WORSE` | `>= 95.0` | `85.0–<95.0` | `< 85.0` | 98.03 | **GREEN** |
+
+*6 çeyrek boyunca toplam `kri_history` kaydı:* **37** (`9 GREEN`, `18 AMBER`, `10 RED`; son dönem `2026-06-30`: `6` aktif ihlal).
+
+### 2. Makro Stres Testi & Basel ASRF (Vasicek %99.9) (`src/stress_test.py`)
+
+- **Senaryo Şokları:**
+  - `Baseline`: `pd_multiplier=1.00`, `lgd_add_on=0.00`, `collateral_haircut=0.00`, `ead_ccf_shock=1.00`
+  - `Adverse`: `pd_multiplier=1.65`, `lgd_add_on=0.08`, `collateral_haircut=0.15`, `ead_ccf_shock=1.05`
+  - `Severely_Adverse`: `pd_multiplier=2.60`, `lgd_add_on=0.18`, `collateral_haircut=0.30`, `ead_ccf_shock=1.12`
+- **Beklenmeyen Kayıp (UL):** Tek faktörlü Basel ASRF Vasicek modeli (`confidence=0.999`, segment varlık korelasyonu `rho`: Corporate `0.20`, SME `0.12`, Retail_Mortgage `0.15`, Consumer `0.04`, Financial_Institutions `0.24`).
+- **Sermaye Etki Oranı:** `((stressed_el - baseline_el) / (baseline_total_ead * 0.12)) * 100`.
+
+### Gerçek Ölçülen Stres Testi Sonuçları (`2026-06-30`, Portföy Geneli `ALL`)
+
+| Senaryo | Toplam EAD | Ağ. PD (%) | Ağ. LGD (%) | Expected Loss (EL) | UL (Vasicek 99.9%) | EL Oranı (%) | Sermaye Etkisi (%) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `Baseline` | 750,254,775.63 | 11.52 | 38.20 | 35,690,009.56 | 70,941,580.97 | 4.76 | 0.00 |
+| `Adverse` | 787,767,514.41 | 14.90 | 49.94 | 61,944,099.27 | 114,389,229.54 | 7.86 | 29.16 |
+| `Severely_Adverse` | 840,285,348.71 | 19.88 | 63.68 | 110,280,140.01 | 170,236,757.33 | 13.12 | 82.85 |
+
+*Detaylı segment kırılımı ve raporlar:* [`reports/executive_risk_report.md`](reports/executive_risk_report.md) · [`reports/executive_risk_report.html`](reports/executive_risk_report.html)
+
+---
+
+## Dashboard Ekran Görüntüleri
+
+Aşağıdaki görseller yerel ortamda çalışan gerçek uygulamadan ve üretilen bağımsız HTML rapordan yakalanmıştır:
+
+### 1. Streamlit KRI, Stres Testi ve Veri Kalitesi Paneli
+![Streamlit Dashboard Overview](docs/screenshots/dashboard_overview.png)
+
+### 2. Otomatik Bağımsız HTML Yönetim Raporu
+![Executive HTML Risk Report](docs/screenshots/executive_report_html.png)
+
+---
+
+## Docker / Tek Komut Kurulum
+
+### A) Yerel Kurulum ve Tek Komut Boru Hattı (SQLite Fallback)
+
+```bash
+python -m venv .venv
+# Windows:
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m src.run_all --generate
+.\.venv\Scripts\python.exe -m streamlit run dashboard/app.py
+```
+
+### B) Docker Compose (PostgreSQL 16 + Otomatik Boru Hattı + Streamlit)
+
+```bash
+docker compose up --build
+```
+
+Uygulama açılışta `python -m src.run_all` çalıştırıp PostgreSQL şemasını ve verileri idempotent olarak yükler, ardından `http://localhost:8501` adresinde Streamlit panelini başlatır.
+
+### C) Tek Konteyner Docker Çalıştırma (SQLite)
+
+```bash
+docker build -f docker/Dockerfile -t enterprise-risk-kri-pipeline .
+docker run --rm -p 8501:8501 enterprise-risk-kri-pipeline
+```
+
+> **Doğrulama Notu:** `docker compose config --quiet` YAML doğrulaması çalıştırılmıştır. Bu ortamda Docker Desktop daemon çalışmadığı için canlı `docker build` / `docker compose up` imaj derleme süresi **ölçülmedi (Docker Desktop daemon çalışmıyor)**.
+
+---
+
+## Proje Yapısı
+
+```text
+enterprise-risk-kri-pipeline/
+├── data/                        # Üretilen yerel veri (.gitignore'da; .gitkeep takip edilir)
+├── sql/
+│   ├── schema.sql               # PostgreSQL & SQLite uyumlu 5 tablo + 6 indeks
+│   └── kri_queries.sql          # 5 taşınabilir ANSI SQL KRI & stres sorgusu
+├── src/
+│   ├── config.py                # Sistem sabitleri, KRI eşikleri ve stres senaryoları
+│   ├── db.py                    # SQLAlchemy 2.x motor, şema ve idempotent yazım katmanı
+│   ├── data_generator.py        # Deterministik sentetik portföy üreticisi (seed=42)
+│   ├── quality_checks.py        # Şema, tip, eksik, mükerrer, IQR ve IFRS 9 tutarlılık motoru
+│   ├── etl.py                   # Ham ingest -> doğrulama -> karantina -> DB yükleme
+│   ├── kri_engine.py            # KRI eşik değerlendirme (GREEN/AMBER/RED) & geçmiş kayıt
+│   ├── stress_test.py           # Baz / Olumsuz / Aşırı Olumsuz + Vasicek %99.9 UL motoru
+│   ├── report_generator.py      # Otomatik dönemlik Markdown & CDN'siz HTML rapor üretici
+│   └── run_all.py               # Tek komut uçtan uca orkestratör
+├── dashboard/
+│   └── app.py                   # 5 KPI kartlı, 4 sekmeli Streamlit + Plotly yönetim paneli
+├── docker/
+│   └── Dockerfile               # Non-root python:3.12-slim + healthcheck imajı
+├── docs/screenshots/            # Gerçek dashboard ve HTML rapor ekran görüntüleri
+├── reports/                     # Üretilen kalite, stres testi ve yönetici raporları
+├── tests/                       # ETL, kalite, KRI, stres testi, rapor, AppTest ve paketleme testleri
+├── docker-compose.yml           # PostgreSQL 16 + uygulama orkestrasyonu
+├── pyproject.toml               # pytest, ruff ve mypy yapılandırması
+├── requirements.txt
+└── requirements-dev.txt
+```
+
+### Doğrulama Komutları
+
+```bash
+.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe -m ruff check src dashboard tests
+.\.venv\Scripts\python.exe -m mypy src dashboard tests
+```
