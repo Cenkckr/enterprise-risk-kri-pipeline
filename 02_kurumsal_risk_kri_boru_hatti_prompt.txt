@@ -1,0 +1,48 @@
+====================================================================
+PROJE 2 PROMPTU — OTOMATİK KURUMSAL RİSK, STRES TESTİ VE KRI İZLEME BORU HATTI
+(Automated Enterprise Risk, Stress Testing & KRI Monitoring Pipeline)
+====================================================================
+
+Aşağıdaki proje gereksinimlerini uçtan uca, tekrarlanabilir, test edilmiş ve işe alımcı kalitesinde bir GitHub portföy projesi olarak sıfırdan oluştur.
+
+1. PROJE AMACI VE ROL BAĞLAMI
+- Bu proje; kurumsal risk, kredi riski, model validasyonu ve veri mühendisliği/BI ekiplerine yönelik otomatik veri kalite kontrolü, Anahtar Risk Göstergeleri (KRI) eşik alarmı, stres testi simülasyonu ve yönetim raporlama platformudur.
+- Hedef roller: insurance_risk_actuarial, bi_reporting, data_engineering_entry, credit_risk_fraud_analytics, quantitative_financial_analytics.
+- Kapatılan eksik yetkinlikler: Reporting, Dashboard, KPI, Data Pipeline, Business Intelligence, PostgreSQL, Git.
+
+2. TEKNOLOJİ YIĞINI VE VERİ SETİ
+- Teknoloji Yığını: Python, PostgreSQL (yerel geliştirme/test için SQLite fallback opsiyonel), Power BI / Streamlit, Docker, Git/GitHub.
+- Önerilen Açık Veri Seti: Açık kredi/finansal risk veri seti (ör. Home Credit Default Risk veya LendingClub açık örneği). Veri seti yoksa tekrarlanabilir sentetik portföy üreticisi sağla ve README'de açıkça belirt.
+
+3. REPO / KLASÖR MİMARİSİ
+enterprise-risk-kri-pipeline/
+├── data/                    # Örnek / sentetik veri (büyük dosyalar .gitignore'da)
+├── sql/
+│   ├── schema.sql           # Portföy, risk göstergeleri ve KRI alarm geçmişi tabloları
+│   └── kri_queries.sql      # Eşik aşımı ve dönemlik trend SQL sorguları
+├── src/
+│   ├── etl.py               # Ham risk verisi ingest, temizleme ve şema doğrulama
+│   ├── quality_checks.py    # Eksik değer, aykırı değer, tip ve tutarlılık kontrolleri
+│   ├── stress_test.py       # Baz / olumsuz / aşırı olumsuz senaryo simülasyonu
+│   └── report_generator.py  # Otomatik dönemlik özet rapor (Markdown/HTML) üretici
+├── dashboard/
+│   └── app.py               # Streamlit KRI izleme & stres testi yönetim paneli
+├── docker/
+│   └── Dockerfile           # Tek komutla çalıştırma ortamı
+├── tests/                   # ETL, veri kalitesi ve stres testi doğrulama testleri
+├── requirements.txt
+└── README.md
+
+4. UYGULAMA FAZLARI VE DOĞRULAMA KRİTERLERİ
+- Faz 1 (ETL & Veri Kalitesi): Ham risk verilerini doğrulayan, eksik/aykırı değer ve şema ihlali raporu üreten Python ETL boru hattını kur.
+- Faz 2 (KRI & Stres Testi): Anahtar Risk Göstergeleri (KRI) için yeşil/sarı/kırmızı eşik alarmlarını ve senaryo/stres testi simülasyonlarını kodla.
+- Faz 3 (Raporlama & Dashboard): Yönetime sunulacak dönemlik KRI takip dashboard'unu ve otomatik özet rapor üreticisini oluştur.
+- Faz 4 (Paketleme & Test): Docker ile tek komutta çalışır hale getir; tüm kalite ve senaryo testlerini gerçekten çalıştırıp doğrula.
+
+5. DOĞRULUK / ANTİ-HALÜSİNASYON KURALI
+- Hiçbir alarm sayısı, performans yüzdesi veya senaryo sonucu uydurma; yalnızca gerçekten çalıştırdığın kodun çıktılarını belgele.
+- Ölçülmemiş her değer açıkça "ölçülmedi" olarak bırakılmalıdır.
+- README.md mutlaka şu 6 başlığı içermeli: Problem Tanımı ve İş Amacı, Veri Seti ve Kalite Kontrolleri, Stres Testi ve KRI Metodolojisi, Dashboard Ekran Görüntüleri, Docker / Tek Komut Kurulum, Proje Yapısı.
+
+6. PROJE GERÇEKTEN TAMAMLANIP GITHUB'A YÜKLENDİĞİNDE CV-BOT'A EKLEME KOMUTU
+python scripts/suggest_projects.py --add-completed --title-tr "Otomatik Kurumsal Risk, Stres Testi ve KRI İzleme Boru Hattı" --title-en "Automated Enterprise Risk, Stress Testing & KRI Monitoring Pipeline" --date "2027" --bullets-tr "GERCEK_MADDE_1||GERCEK_MADDE_2" --bullets-en "ACTUAL_BULLET_1||ACTUAL_BULLET_2" --github-url "https://github.com/KULLANICI/REPO" --skills "PostgreSQL,DAX" --render
