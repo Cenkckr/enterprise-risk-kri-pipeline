@@ -9,7 +9,7 @@ import pandas as pd
 from sqlalchemy import Engine, create_engine, event, text
 from sqlalchemy.engine import make_url
 
-from src.config import SQL_SCHEMA_PATH, get_database_url
+from src.config import SQL_BI_VIEWS_PATH, SQL_SCHEMA_PATH, get_database_url
 
 
 def _split_sql_statements(sql_text: str) -> list[str]:
@@ -46,13 +46,28 @@ def create_db_engine(database_url: str | None = None) -> Engine:
     return create_engine(resolved_url, future=True, pool_pre_ping=True)
 
 
-def init_schema(engine: Engine, schema_path: Path = SQL_SCHEMA_PATH) -> None:
-    """Execute ANSI SQL schema script idempotently against the target database."""
+def init_bi_views(engine: Engine, views_path: Path = SQL_BI_VIEWS_PATH) -> None:
+    """Create portable BI semantic layer views idempotently."""
+    sql_text = views_path.read_text(encoding="utf-8")
+    statements = _split_sql_statements(sql_text)
+    with engine.begin() as conn:
+        for statement in statements:
+            conn.execute(text(statement))
+
+
+def init_schema(
+    engine: Engine,
+    schema_path: Path = SQL_SCHEMA_PATH,
+    include_views: bool = True,
+) -> None:
+    """Execute ANSI SQL schema script (and optional BI views) idempotently."""
     sql_text = schema_path.read_text(encoding="utf-8")
     statements = _split_sql_statements(sql_text)
     with engine.begin() as conn:
         for statement in statements:
             conn.execute(text(statement))
+    if include_views and SQL_BI_VIEWS_PATH.exists():
+        init_bi_views(engine)
 
 
 def replace_portfolio_exposures(engine: Engine, df: pd.DataFrame) -> int:

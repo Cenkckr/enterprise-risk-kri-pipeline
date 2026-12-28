@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent
 SQL_SCHEMA_PATH: Path = PROJECT_ROOT / "sql" / "schema.sql"
 SQL_KRI_QUERIES_PATH: Path = PROJECT_ROOT / "sql" / "kri_queries.sql"
+SQL_BI_VIEWS_PATH: Path = PROJECT_ROOT / "sql" / "bi_views.sql"
 DEFAULT_DB_URL: str = "sqlite:///data/risk_pipeline.db"
 DEFAULT_RAW_CSV: Path = PROJECT_ROOT / "data" / "raw_portfolio.csv"
 DEFAULT_QUARANTINE_CSV: Path = PROJECT_ROOT / "data" / "quarantined_rows.csv"

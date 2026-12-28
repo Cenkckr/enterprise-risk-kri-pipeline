@@ -57,7 +57,11 @@ def test_readme_has_six_required_headings_and_existing_screenshots() -> None:
     for heading in required_headings:
         assert heading in readme_text, f"Missing README heading: {heading}"
 
-    image_paths = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", readme_text)
+    image_paths = [
+        p
+        for p in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", readme_text)
+        if not p.startswith(("http://", "https://"))
+    ]
     assert len(image_paths) >= 2
     for rel_path in image_paths:
         target = PROJECT_ROOT / rel_path

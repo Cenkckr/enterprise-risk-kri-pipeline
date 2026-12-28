@@ -4,6 +4,24 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-28 15:02] — Faz 5: GitHub Actions CI, Power BI/DAX ve Canlı What-If / Ters Stres Testi
+- **Durum:** Tamamlandı
+- **Değişen / Eklenen Dosyalar:**
+  - `.github/workflows/ci.yml` (`lint-typecheck-test`, `postgres-integration` / `postgres:16-alpine`, `docker-build`)
+  - `sql/bi_views.sql` (`vw_fact_exposures`, `vw_dim_obligor`, `vw_kri_scorecard`, `vw_stress_summary`)
+  - `bi/powerbi_measures.dax` (Power BI DAX ölçü kütüphanesi)
+  - `src/config.py`, `src/db.py` (`init_bi_views` + `init_schema` otomatik görünüm kurulumu)
+  - `src/stress_test.py` (`run_what_if_scenario`, `compute_reverse_stress_test`)
+  - `dashboard/app.py` (Stres Testi sekmesinde canlı 5 slider What-If ve Ters Stres Testi)
+  - `README.md`, `tests/test_phase4_packaging.py`, `tests/test_phase5_extensions.py`
+- **Gerçek Doğrulama Çıktıları:**
+  - `src.run_all --generate` → `ETL: total=3002 valid=2988 quarantined=14 score=98.03 status=PASS`, `KRI: latest=2026-06-30 total=37 G=9 A=18 R=10`, `Stress: date=2026-06-30 saved_rows=18`
+  - `pytest -v` → `26 passed in 3.90s`
+  - `ruff check src dashboard tests` → `All checks passed!`
+  - `mypy src dashboard tests` → `Success: no issues found in 22 source files`
+
+---
+
 ## [2026-12-28 14:09] — Faz 4: Tek Komut Boru Hattı, Docker Paketleme, Ekran Görüntüleri ve README
 - **Durum:** Tamamlandı (`docker build` daemon kapalı olduğu için `"ölçülmedi"`)
 - **Ekran Görüntüleri:** `docs/screenshots/dashboard_overview.png` (165 KB), `docs/screenshots/executive_report_html.png` (140 KB)

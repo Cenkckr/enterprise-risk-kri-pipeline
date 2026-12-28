@@ -9,8 +9,8 @@
 ## 🚀 Aktif / Yürütülen Görev (In Progress)
 *(Şu an üzerinde çalışılan tek odak görevi)*
 
-- **Aktif Görev:** Yok (Faz 1–4 tamamlandı).
-- **Sonraki Odak:** Uzak depoya `git push`, Docker Desktop açıkken canlı `docker build` doğrulaması ve (isteğe bağlı) GitHub reposunu `public` yapma
+- **Aktif Görev:** Yok (Faz 1–5 tamamlandı).
+- **Sonraki Odak:** Faz 5 commit'ini `origin/main` dalına pushlayıp GitHub Actions CI (`lint-typecheck-test`, `postgres-integration`, `docker-build`) koşumunu yeşil doğrulamak
 
 ---
 
@@ -40,6 +40,7 @@
 ## ✅ Tamamlanan Görevler Arşivi (Done)
 *(Yalnızca son 8 görev — detaylar ve eskiler `reports/PROGRESS.md` içinde)*
 
+- [x] **[2026-12-28 15:02] Faz 5 — CI, BI/DAX & What-If / Ters Stres Testi:** `.github/workflows/ci.yml` (Ruff/MyPy/pytest/PostgreSQL 16/Docker), `sql/bi_views.sql` (4 görünüm), `bi/powerbi_measures.dax`, `run_what_if_scenario` + `compute_reverse_stress_test` ve Streamlit etkileşimli kaydırıcılar eklendi; `pytest` 26/26, `ruff` ve `mypy` (22 dosya) temiz geçti.
 - [x] **[2026-12-28 14:09] Faz 4 — Paketleme, Ekran Görüntüleri ve README:** `src/run_all.py`, `docker/Dockerfile`, `docker-compose.yml`, `.dockerignore`, `docs/screenshots/*.png`, `README.md` (6 zorunlu başlık) ve `tests/test_phase4_packaging.py` eklendi; `pytest` 22/22, `ruff`, `mypy` (21 dosya) ve `docker compose config` temiz geçti (`docker build`: Docker Desktop daemon kapalı olduğu için ölçülmedi).
 - [x] **[2026-12-28 13:54] Faz 3 — Rapor Üretici ve Dashboard:** `src/report_generator.py` (Markdown + bağımsız HTML), `dashboard/app.py` (Streamlit + Plotly, 4 sekme, canlı indirme) ve 4 yeni test eklendi; `executive_risk_report.{md,html}` üretildi, `pytest` 19/19 (AppTest dahil), `ruff` ve `mypy` temiz geçti.
 - [x] **[2026-12-28 13:47] Faz 2 — KRI ve Stres Testi:** `sql/kri_queries.sql` (5 ANSI SQL sorgusu), `src/kri_engine.py`, `src/stress_test.py` (Basel ASRF Vasicek %99.9) ve 6 yeni test eklendi; 37 KRI (9G/18A/10R), 18 stres sonucu (`Baseline` EL 35.69M → `Severely_Adverse` 110.28M), `pytest` 15/15, `ruff` ve `mypy` temiz geçti.

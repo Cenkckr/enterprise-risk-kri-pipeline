@@ -343,6 +343,245 @@ def run_stress_test(
     }
 
 
+def _simulate_custom_shock(
+    portfolio_df: pd.DataFrame,
+    pd_multiplier: float,
+    lgd_add_on: float,
+    collateral_haircut: float,
+    ead_ccf_shock: float,
+    rho_shift: float = 0.0,
+) -> pd.DataFrame:
+    """Apply custom What-If macro shocks with optional asset correlation shift."""
+    sim = portfolio_df.copy()
+    is_pure_baseline = (
+        math.isclose(pd_multiplier, 1.0)
+        and math.isclose(lgd_add_on, 0.0)
+        and math.isclose(collateral_haircut, 0.0)
+        and math.isclose(ead_ccf_shock, 1.0)
+    )
+
+    stressed_eads: list[float] = []
+    stressed_pds: list[float] = []
+    stressed_lgds: list[float] = []
+    els: list[float] = []
+    uls: list[float] = []
+
+    for _, row in sim.iterrows():
+        segment = str(row["segment"])
+        ead = float(row["ead"])
+        pd_val = float(row["pd"])
+        lgd_val = float(row["lgd"])
+        collateral_val = float(row["collateral_value"])
+        is_default = int(row["is_default"])
+
+        if is_pure_baseline:
+            s_ead = ead
+            s_pd = 1.0 if is_default == 1 else float(np.clip(pd_val, 0.0001, 1.0))
+            s_lgd = float(np.clip(lgd_val, 0.0, 1.0))
+        else:
+            beta = SEGMENT_PD_BETA.get(segment, 1.0)
+            s_ead = ead * ead_ccf_shock
+            s_pd = (
+                1.0
+                if is_default == 1
+                else float(np.clip(pd_val * pd_multiplier * beta, 0.0001, 1.0))
+            )
+            coll_penalty = collateral_haircut * 0.25 if collateral_val > 0.0 else 0.0
+            s_lgd = float(np.clip(lgd_val + lgd_add_on + coll_penalty, 0.0, 1.0))
+
+        base_rho = SEGMENT_ASSET_CORRELATION.get(segment, 0.15)
+        rho = float(np.clip(base_rho + rho_shift, 0.01, 0.95))
+        el = s_ead * s_pd * s_lgd
+        ul = compute_vasicek_ul(ead=s_ead, pd_val=s_pd, lgd_val=s_lgd, rho=rho)
+
+        stressed_eads.append(s_ead)
+        stressed_pds.append(s_pd)
+        stressed_lgds.append(s_lgd)
+        els.append(el)
+        uls.append(ul)
+
+    sim["stressed_ead"] = stressed_eads
+    sim["stressed_pd"] = stressed_pds
+    sim["stressed_lgd"] = stressed_lgds
+    sim["stressed_el"] = els
+    sim["stressed_ul"] = uls
+    return sim
+
+
+def run_what_if_scenario(
+    portfolio_df: pd.DataFrame,
+    pd_multiplier: float = 1.0,
+    lgd_add_on: float = 0.0,
+    collateral_haircut: float = 0.0,
+    ead_ccf_shock: float = 1.0,
+    rho_shift: float = 0.0,
+) -> dict[str, Any]:
+    """Run an interactive What-If stress simulation against the portfolio Baseline."""
+    if portfolio_df.empty:
+        raise ValueError("portfolio_df must not be empty.")
+
+    baseline_sim = simulate_scenario(portfolio_df, STRESS_SCENARIOS[0])
+    base_ead = float(baseline_sim["stressed_ead"].sum())
+    base_el = float(baseline_sim["stressed_el"].sum())
+    base_capital = base_ead * BASELINE_CAPITAL_RATIO
+
+    custom_sim = _simulate_custom_shock(
+        portfolio_df=portfolio_df,
+        pd_multiplier=pd_multiplier,
+        lgd_add_on=lgd_add_on,
+        collateral_haircut=collateral_haircut,
+        ead_ccf_shock=ead_ccf_shock,
+        rho_shift=rho_shift,
+    )
+
+    total_ead = float(custom_sim["stressed_ead"].sum())
+    weighted_pd = (
+        float((custom_sim["stressed_pd"] * custom_sim["stressed_ead"]).sum() / total_ead)
+        if total_ead > 0.0
+        else 0.0
+    )
+    weighted_lgd = (
+        float((custom_sim["stressed_lgd"] * custom_sim["stressed_ead"]).sum() / total_ead)
+        if total_ead > 0.0
+        else 0.0
+    )
+    expected_loss = float(custom_sim["stressed_el"].sum())
+    unexpected_loss = float(custom_sim["stressed_ul"].sum())
+    el_rate = (expected_loss / total_ead) * 100.0 if total_ead > 0.0 else 0.0
+    incremental_el = expected_loss - base_el
+    capital_impact_ratio = (
+        (incremental_el / base_capital) * 100.0 if base_capital > 0.0 else 0.0
+    )
+
+    seg_rows: list[dict[str, Any]] = []
+    for seg_name in sorted(custom_sim["segment"].astype(str).unique().tolist()):
+        grp = custom_sim[custom_sim["segment"] == seg_name]
+        s_ead = float(grp["stressed_ead"].sum())
+        s_el = float(grp["stressed_el"].sum())
+        s_ul = float(grp["stressed_ul"].sum())
+        seg_rows.append(
+            {
+                "segment": seg_name,
+                "total_ead": round(s_ead, 2),
+                "stressed_pd_pct": round(
+                    float((grp["stressed_pd"] * grp["stressed_ead"]).sum() / s_ead) * 100.0, 2
+                )
+                if s_ead > 0.0
+                else 0.0,
+                "stressed_lgd_pct": round(
+                    float((grp["stressed_lgd"] * grp["stressed_ead"]).sum() / s_ead) * 100.0, 2
+                )
+                if s_ead > 0.0
+                else 0.0,
+                "expected_loss": round(s_el, 2),
+                "unexpected_loss": round(s_ul, 2),
+                "el_rate_pct": round((s_el / s_ead) * 100.0, 2) if s_ead > 0.0 else 0.0,
+            }
+        )
+
+    return {
+        "total_ead": round(total_ead, 2),
+        "weighted_pd": round(weighted_pd, 6),
+        "weighted_lgd": round(weighted_lgd, 6),
+        "expected_loss": round(expected_loss, 2),
+        "unexpected_loss": round(unexpected_loss, 2),
+        "el_rate": round(el_rate, 4),
+        "incremental_el": round(incremental_el, 2),
+        "capital_impact_ratio": round(capital_impact_ratio, 4),
+        "segment_breakdown": pd.DataFrame(seg_rows),
+    }
+
+
+def compute_reverse_stress_test(
+    portfolio_df: pd.DataFrame,
+    target_capital_erosion_pct: float = 50.0,
+    lgd_add_on: float = 0.10,
+    collateral_haircut: float = 0.20,
+    ead_ccf_shock: float = 1.05,
+    max_pd_multiplier: float = 15.0,
+    tolerance: float = 0.05,
+    max_iter: int = 40,
+) -> dict[str, Any]:
+    """Find minimum PD multiplier causing target Tier-1 capital erosion via bisection."""
+    if portfolio_df.empty:
+        raise ValueError("portfolio_df must not be empty.")
+    if target_capital_erosion_pct <= 0.0:
+        raise ValueError("target_capital_erosion_pct must be > 0.")
+
+    low = 1.0
+    high = max(1.0, max_pd_multiplier)
+
+    low_res = run_what_if_scenario(
+        portfolio_df,
+        pd_multiplier=low,
+        lgd_add_on=lgd_add_on,
+        collateral_haircut=collateral_haircut,
+        ead_ccf_shock=ead_ccf_shock,
+    )
+    if float(low_res["capital_impact_ratio"]) >= target_capital_erosion_pct:
+        return {
+            "status": "BREACHED_AT_BASE",
+            "target_capital_erosion_pct": round(target_capital_erosion_pct, 2),
+            "required_pd_multiplier": round(low, 4),
+            "achieved_erosion_pct": round(float(low_res["capital_impact_ratio"]), 2),
+            "expected_loss": low_res["expected_loss"],
+            "unexpected_loss": low_res["unexpected_loss"],
+            "iterations": 0,
+        }
+
+    high_res = run_what_if_scenario(
+        portfolio_df,
+        pd_multiplier=high,
+        lgd_add_on=lgd_add_on,
+        collateral_haircut=collateral_haircut,
+        ead_ccf_shock=ead_ccf_shock,
+    )
+    if float(high_res["capital_impact_ratio"]) < target_capital_erosion_pct:
+        return {
+            "status": "NOT_REACHED",
+            "target_capital_erosion_pct": round(target_capital_erosion_pct, 2),
+            "required_pd_multiplier": None,
+            "achieved_erosion_pct": round(float(high_res["capital_impact_ratio"]), 2),
+            "max_achievable_erosion_pct": round(float(high_res["capital_impact_ratio"]), 2),
+            "expected_loss": high_res["expected_loss"],
+            "unexpected_loss": high_res["unexpected_loss"],
+            "iterations": 0,
+        }
+
+    best_mid = high
+    best_res = high_res
+    iterations = 0
+    for step in range(1, max_iter + 1):
+        iterations = step
+        mid = (low + high) / 2.0
+        mid_res = run_what_if_scenario(
+            portfolio_df,
+            pd_multiplier=mid,
+            lgd_add_on=lgd_add_on,
+            collateral_haircut=collateral_haircut,
+            ead_ccf_shock=ead_ccf_shock,
+        )
+        erosion = float(mid_res["capital_impact_ratio"])
+        best_mid = mid
+        best_res = mid_res
+        if abs(erosion - target_capital_erosion_pct) <= tolerance or (high - low) <= 1e-4:
+            break
+        if erosion < target_capital_erosion_pct:
+            low = mid
+        else:
+            high = mid
+
+    return {
+        "status": "SOLVED",
+        "target_capital_erosion_pct": round(target_capital_erosion_pct, 2),
+        "required_pd_multiplier": round(best_mid, 4),
+        "achieved_erosion_pct": round(float(best_res["capital_impact_ratio"]), 2),
+        "expected_loss": best_res["expected_loss"],
+        "unexpected_loss": best_res["unexpected_loss"],
+        "iterations": iterations,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Run macro credit stress tests (Baseline / Adverse / Severely_Adverse)."

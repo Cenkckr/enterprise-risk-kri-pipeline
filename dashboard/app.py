@@ -29,7 +29,11 @@ from src.report_generator import (  # noqa: E402
     render_html_report,
     render_markdown_report,
 )
-from src.stress_test import run_stress_test  # noqa: E402
+from src.stress_test import (  # noqa: E402
+    compute_reverse_stress_test,
+    run_stress_test,
+    run_what_if_scenario,
+)
 
 STATUS_COLORS: dict[str, str] = {
     "GREEN": "#22c55e",
@@ -102,6 +106,29 @@ def load_dashboard_data(database_url: str | None = None) -> dict[str, pd.DataFra
                 """,
             ),
         }
+    finally:
+        engine.dispose()
+
+
+def load_exposures_for_date(
+    reporting_date: str,
+    database_url: str | None = None,
+) -> pd.DataFrame:
+    """Load exposure-level rows for a specific reporting date for What-If simulations."""
+    resolved_url = get_database_url(database_url)
+    engine = create_db_engine(resolved_url)
+    try:
+        return query_dataframe(
+            engine,
+            """
+            SELECT reporting_date, exposure_id, obligor_id, segment, sector, region,
+                   internal_rating, ead, pd, lgd, days_past_due, ifrs9_stage,
+                   collateral_value, interest_rate, is_default
+            FROM portfolio_exposures
+            WHERE reporting_date = :rdate
+            """,
+            {"rdate": reporting_date},
+        )
     finally:
         engine.dispose()
 
@@ -438,6 +465,73 @@ def render_dashboard() -> None:
                 & (stress_date_df["segment"].isin(selected_segments))
             ]
             st.dataframe(seg_stress, use_container_width=True, hide_index=True)
+
+        st.markdown("---")
+        st.subheader("Canlı What-If & Ters Stres Testi (Reverse Stress Test)")
+        exposures_df = load_exposures_for_date(selected_date)
+        if not exposures_df.empty:
+            s_col1, s_col2, s_col3, s_col4, s_col5 = st.columns(5)
+            pd_mult = s_col1.slider("PD Çarpanı", 1.0, 5.0, 1.65, 0.05)
+            lgd_add_pct = s_col2.slider("LGD Ek Şoku (puan)", 0, 30, 8, 1)
+            coll_hc_pct = s_col3.slider("Teminat Haircut (%)", 0, 50, 15, 5)
+            ead_ccf = s_col4.slider("EAD CCF Şoku", 1.0, 1.25, 1.05, 0.01)
+            rho_shift = s_col5.slider("Korelasyon (rho) Kayması", -0.05, 0.15, 0.0, 0.01)
+
+            what_if = run_what_if_scenario(
+                portfolio_df=exposures_df,
+                pd_multiplier=pd_mult,
+                lgd_add_on=lgd_add_pct / 100.0,
+                collateral_haircut=coll_hc_pct / 100.0,
+                ead_ccf_shock=ead_ccf,
+                rho_shift=rho_shift,
+            )
+            w1, w2, w3, w4 = st.columns(4)
+            w1.metric("Özel Senaryo EL", _format_compact_currency(float(what_if["expected_loss"])))
+            w2.metric(
+                "Özel UL (Vasicek 99.9%)",
+                _format_compact_currency(float(what_if["unexpected_loss"])),
+            )
+            w3.metric("EL Oranı", f"{float(what_if['el_rate']):.2f}%")
+            w4.metric("Sermaye Etkisi", f"{float(what_if['capital_impact_ratio']):.2f}%")
+
+            wi_seg_df = what_if["segment_breakdown"]
+            st.dataframe(
+                wi_seg_df[wi_seg_df["segment"].isin(selected_segments)],
+                use_container_width=True,
+                hide_index=True,
+            )
+
+            target_erosion = st.slider(
+                "Ters Stres Testi — Hedef Sermaye Tamponu Erimesi (%)",
+                min_value=25,
+                max_value=100,
+                value=50,
+                step=5,
+            )
+            rev = compute_reverse_stress_test(
+                portfolio_df=exposures_df,
+                target_capital_erosion_pct=float(target_erosion),
+                lgd_add_on=lgd_add_pct / 100.0,
+                collateral_haircut=coll_hc_pct / 100.0,
+                ead_ccf_shock=ead_ccf,
+            )
+            if rev["status"] == "SOLVED":
+                st.warning(
+                    f"Hedef %{target_erosion} sermaye erimesi için gereken minimum PD çarpanı: "
+                    f"**{rev['required_pd_multiplier']:.2f}x** "
+                    f"(ulaşılan erime: %{rev['achieved_erosion_pct']:.2f}, "
+                    f"EL: {_format_compact_currency(float(rev['expected_loss']))})."
+                )
+            elif rev["status"] == "BREACHED_AT_BASE":
+                st.error(
+                    f"Seçili LGD/haircut/CCF şoklarıyla `PD=1.0x` iken bile hedef "
+                    f"%{target_erosion} aşıldı (erime: %{rev['achieved_erosion_pct']:.2f})."
+                )
+            else:
+                st.info(
+                    f"15.0x PD çarpanına kadar %{target_erosion} erimeye ulaşılamadı "
+                    f"(maks. erime: %{rev['max_achievable_erosion_pct']:.2f})."
+                )
 
     with tab_seg:
         seg_date_df = seg_all_df[

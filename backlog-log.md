@@ -10,7 +10,7 @@
 ## 📝 Canlı Çalışma Notları (Active Workspace Log)
 *(Aktif görev yürütülürken buraya yazılır; görev doğrulanıp kapanınca aşağıdaki 4 satıra sıfırlanır)*
 
-- **Son Tamamlanan Görev:** Faz 4 — Tek Komut Boru Hattı, Docker Paketleme, Ekran Görüntüleri ve README (2026-12-28 14:09)
-- **Son Güncelleme:** 2026-12-28 14:09
-- **Doğrulama Özeti:** `src.run_all --generate` temiz, `pytest` 22 passed, `ruff` temiz, `mypy` 21 dosya 0 hata, `docker compose config --quiet` exit 0 (`docker build`: daemon kapalı, ölçülmedi).
+- **Son Tamamlanan Görev:** Faz 5 — GitHub Actions CI, Power BI/DAX Katmanı ve Canlı What-If / Ters Stres Testi (2026-12-28 15:02)
+- **Son Güncelleme:** 2026-12-28 15:02
+- **Doğrulama Özeti:** `src.run_all --generate` temiz, `pytest` 26 passed (BI views + What-If + reverse stress + AppTest), `ruff` temiz, `mypy` 22 dosya 0 hata.
 - **Durum:** Hazır / Temiz

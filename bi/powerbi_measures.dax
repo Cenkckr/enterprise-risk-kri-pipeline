@@ -1,0 +1,111 @@
+// =============================================================================
+// Enterprise Risk, Stress Testing & KRI Monitoring Pipeline
+// Power BI DAX Semantic Measure Library
+// Source views: sql/bi_views.sql (vw_fact_exposures, vw_kri_scorecard, vw_stress_summary)
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// 1. Portfolio & Credit Risk KPIs (vw_fact_exposures)
+// -----------------------------------------------------------------------------
+
+Total EAD =
+SUM ( vw_fact_exposures[ead] )
+
+Total Expected Loss =
+SUM ( vw_fact_exposures[expected_loss] )
+
+EL Rate (%) =
+DIVIDE ( [Total Expected Loss], [Total EAD], 0 ) * 100
+
+NPL Ratio (%) =
+VAR DefaultedEAD =
+    CALCULATE ( SUM ( vw_fact_exposures[ead] ), vw_fact_exposures[is_default] = 1 )
+RETURN
+    DIVIDE ( DefaultedEAD, [Total EAD], 0 ) * 100
+
+Weighted Avg PD (%) =
+DIVIDE (
+    SUMX ( vw_fact_exposures, vw_fact_exposures[pd] * vw_fact_exposures[ead] ),
+    [Total EAD],
+    0
+) * 100
+
+Weighted Avg LGD (%) =
+DIVIDE (
+    SUMX ( vw_fact_exposures, vw_fact_exposures[lgd] * vw_fact_exposures[ead] ),
+    [Total EAD],
+    0
+) * 100
+
+IFRS 9 Stage 2 Share (%) =
+VAR Stage2EAD =
+    CALCULATE ( SUM ( vw_fact_exposures[ead] ), vw_fact_exposures[is_stage2] = 1 )
+RETURN
+    DIVIDE ( Stage2EAD, [Total EAD], 0 ) * 100
+
+Collateral Coverage (%) =
+DIVIDE ( SUM ( vw_fact_exposures[collateral_value] ), [Total EAD], 0 ) * 100
+
+High Risk Exposure Share (%) =
+VAR HighRiskEAD =
+    CALCULATE ( SUM ( vw_fact_exposures[ead] ), vw_fact_exposures[is_high_risk] = 1 )
+RETURN
+    DIVIDE ( HighRiskEAD, [Total EAD], 0 ) * 100
+
+// -----------------------------------------------------------------------------
+// 2. KRI Threshold Monitoring & Traffic Light (vw_kri_scorecard)
+// -----------------------------------------------------------------------------
+
+Active KRI Breaches =
+CALCULATE ( COUNTROWS ( vw_kri_scorecard ), vw_kri_scorecard[is_breach] = 1 )
+
+Red KRI Count =
+CALCULATE ( COUNTROWS ( vw_kri_scorecard ), vw_kri_scorecard[alert_status] = "RED" )
+
+Latest KRI QoQ Delta =
+AVERAGE ( vw_kri_scorecard[qoq_change] )
+
+KRI Traffic Light Color =
+VAR Status = SELECTEDVALUE ( vw_kri_scorecard[alert_status], "GREEN" )
+RETURN
+    SWITCH (
+        Status,
+        "RED", "#EF4444",
+        "AMBER", "#F59E0B",
+        "GREEN", "#22C55E",
+        "#64748B"
+    )
+
+// -----------------------------------------------------------------------------
+// 3. Macro Stress Testing & Capital Impact (vw_stress_summary)
+// -----------------------------------------------------------------------------
+
+Baseline EL =
+CALCULATE (
+    SUM ( vw_stress_summary[expected_loss] ),
+    vw_stress_summary[scenario_name] = "Baseline",
+    vw_stress_summary[segment] = "ALL"
+)
+
+Severely Adverse EL =
+CALCULATE (
+    SUM ( vw_stress_summary[expected_loss] ),
+    vw_stress_summary[scenario_name] = "Severely_Adverse",
+    vw_stress_summary[segment] = "ALL"
+)
+
+Stressed Incremental EL =
+[Severely Adverse EL] - [Baseline EL]
+
+Capital Buffer Erosion (%) =
+VAR BaselineEAD =
+    CALCULATE (
+        SUM ( vw_stress_summary[total_ead] ),
+        vw_stress_summary[scenario_name] = "Baseline",
+        vw_stress_summary[segment] = "ALL"
+    )
+RETURN
+    DIVIDE ( [Stressed Incremental EL], BaselineEAD * 0.12, 0 ) * 100
+
+Total Stress Loss (EL + UL) =
+SUM ( vw_stress_summary[expected_loss] ) + SUM ( vw_stress_summary[unexpected_loss] )

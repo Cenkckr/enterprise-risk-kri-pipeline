@@ -2,6 +2,8 @@
 
 *(Automated Enterprise Risk, Stress Testing & KRI Monitoring Pipeline)*
 
+[![CI](https://github.com/Cenkckr/enterprise-risk-kri-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/Cenkckr/enterprise-risk-kri-pipeline/actions/workflows/ci.yml)
+
 Python 3.12, SQLAlchemy 2.x (PostgreSQL ve yerel SQLite fallback), Streamlit, Plotly ve Docker kullanılarak geliştirilmiş; uçtan uca tekrarlanabilir veri kalite denetimi, Anahtar Risk Göstergeleri (KRI) eşik alarmı, Basel ASRF (Vasicek %99.9) stres testi simülasyonu ve otomatik dönemlik yönetim raporlama platformudur.
 
 ---
@@ -79,6 +81,17 @@ Tüm portföy KRI hesaplamaları CTE ve pencere fonksiyonları (`ROW_NUMBER`, `L
 
 *Detaylı segment kırılımı ve raporlar:* [`reports/executive_risk_report.md`](reports/executive_risk_report.md) · [`reports/executive_risk_report.html`](reports/executive_risk_report.html)
 
+### 3. Canlı What-If & Ters Stres Testi (Reverse Stress Test)
+
+Streamlit **Stres Testi Simülasyonu** sekmesi sabit 3 senaryoya ek olarak iki etkileşimli analiz sunar (`src/stress_test.py`):
+
+- **What-If Simülasyonu:** `PD Çarpanı (1.0–5.0x)`, `LGD Ek Şoku (0–30 puan)`, `Teminat Haircut (0–50%)`, `EAD CCF Şoku (1.00–1.25x)` ve `Korelasyon (rho) Kayması (-0.05–+0.15)` kaydırıcılarıyla anlık EL, Vasicek %99.9 UL ve sermaye tamponu etkisini hesaplar.
+- **Ters Stres Testi (Bisection):** Hedeflenen Tier-1 sermaye erimesine (%25–%100) ulaşmak için gereken minimum `PD Çarpanı` değerini nümerik ikiye bölme yöntemiyle çözer.
+
+### 4. Power BI / DAX Semantik Katmanı
+
+PostgreSQL 16 ve SQLite 3 uyumlu 4 yıldız şema görünümü (`sql/bi_views.sql`: `vw_fact_exposures`, `vw_dim_obligor`, `vw_kri_scorecard`, `vw_stress_summary`) ve doğrudan Power BI Desktop'a aktarılabilen DAX ölçü kütüphanesi (`bi/powerbi_measures.dax`) dahildir.
+
 ---
 
 ## Dashboard Ekran Görüntüleri
@@ -131,7 +144,12 @@ enterprise-risk-kri-pipeline/
 ├── data/                        # Üretilen yerel veri (.gitignore'da; .gitkeep takip edilir)
 ├── sql/
 │   ├── schema.sql               # PostgreSQL & SQLite uyumlu 5 tablo + 6 indeks
-│   └── kri_queries.sql          # 5 taşınabilir ANSI SQL KRI & stres sorgusu
+│   ├── kri_queries.sql          # 5 taşınabilir ANSI SQL KRI & stres sorgusu
+│   └── bi_views.sql             # 4 yıldız şema Power BI / BI görünümü
+├── bi/
+│   └── powerbi_measures.dax     # Hazır Power BI DAX ölçü kütüphanesi
+├── .github/workflows/
+│   └── ci.yml                   # Ruff, MyPy, pytest, PostgreSQL 16 & Docker CI
 ├── src/
 │   ├── config.py                # Sistem sabitleri, KRI eşikleri ve stres senaryoları
 │   ├── db.py                    # SQLAlchemy 2.x motor, şema ve idempotent yazım katmanı
