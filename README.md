@@ -141,6 +141,14 @@ docker run --rm -p 8501:8501 enterprise-risk-kri-pipeline
 2. **New app** → Repository: `Cenkckr/enterprise-risk-kri-pipeline`, Branch: `main`, Main file path: `dashboard/app.py` seçin.
 3. **Deploy** butonuna tıklayın (`.streamlit/config.toml` koyu temayı ve `ensure_pipeline_data()` boş veritabanında otomatik kurulumu sağlar).
 
+### E) FastAPI REST API Servisi (Swagger UI)
+
+```bash
+.\.venv\Scripts\python.exe -m uvicorn api.main:app --reload --port 8000
+```
+
+Etkileşimli OpenAPI dokümantasyonu `http://127.0.0.1:8000/docs` adresindedir (`/health`, `/api/v1/kris/latest`, `/api/v1/kris/breaches`, `/api/v1/stress/summary`, `POST /api/v1/stress/what-if`, `POST /api/v1/stress/reverse`, `/api/v1/attribution/latest`, `/api/v1/ifrs9/ecl`, `/api/v1/economic-capital/monte-carlo`).
+
 ---
 
 ## Proje Yapısı
@@ -164,14 +172,18 @@ enterprise-risk-kri-pipeline/
 │   ├── etl.py                   # Ham ingest -> doğrulama -> karantina -> DB yükleme
 │   ├── kri_engine.py            # KRI eşik değerlendirme (GREEN/AMBER/RED) & geçmiş kayıt
 │   ├── stress_test.py           # Baz / Olumsuz / Aşırı Olumsuz + What-If / Reverse Stress
+│   ├── monte_carlo.py           # Vektörize Gaussian Copula Monte Carlo (VaR/CVaR 99.9%)
+│   ├── ifrs9_ecl.py             # 12m vs Lifetime ECL ve Stage 1->2 Cliff Effect analizi
+│   ├── attribution.py           # Deterministik QoQ EL kök neden ayrıştırması
 │   ├── model_validation.py      # PSI drift, IFRS 9/rating geçiş matrisi ve PD backtesting
 │   ├── alert_dispatcher.py      # Slack/Teams webhook JSON alarm dağıtıcısı (dry-run varsayılan)
 │   ├── report_generator.py      # Otomatik dönemlik Markdown & CDN'siz HTML rapor üretici
 │   ├── adapters/lending_club.py # Açık LendingClub CSV -> kanonik 15 kolon adaptörü
 │   └── run_all.py               # Tek komut uçtan uca 6 aşamalı orkestratör
+├── api/main.py                  # FastAPI REST API (Swagger/OpenAPI)
 ├── .streamlit/config.toml       # Streamlit Community Cloud koyu tema yapılandırması
 ├── dashboard/
-│   └── app.py                   # 5 KPI kartlı, 5 sekmeli Streamlit + Plotly yönetim paneli
+│   └── app.py                   # 5 KPI kartlı, 6 sekmeli Streamlit + Plotly yönetim paneli
 ├── docker/
 │   └── Dockerfile               # Non-root python:3.12-slim + healthcheck imajı
 ├── docs/screenshots/            # Gerçek dashboard ve HTML rapor ekran görüntüleri

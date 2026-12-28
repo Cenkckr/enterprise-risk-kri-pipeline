@@ -4,6 +4,24 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-28 19:54] — Faz 7: Monte Carlo VaR/CVaR, IFRS 9 Lifetime ECL, Kök Neden Şelalesi & FastAPI API
+- **Durum:** Tamamlandı (Faz 6 CI `52341228912` `success` — PostgreSQL 16 + Docker + Testler 3/3 yeşil)
+- **Değişen / Eklenen Dosyalar:**
+  - `src/monte_carlo.py` (vektörize Gaussian Copula Monte Carlo VaR/CVaR 99.9% + yoğunlaşma ek yükü)
+  - `src/ifrs9_ecl.py` (12m vs çok yıllık iskontolu Lifetime ECL ve Stage 1→2 Cliff Effect)
+  - `src/attribution.py` (birebir toplamsal QoQ EL kök neden ayrıştırması + Türkçe özet)
+  - `api/__init__.py`, `api/main.py` (9 endpoint'li FastAPI REST API + Pydantic şemaları)
+  - `dashboard/app.py` (6. sekme: Ekonomik Sermaye, IFRS 9 & Kök Neden + histogram ve şelale grafikleri)
+  - `requirements.txt`, `requirements-dev.txt`, `AGENTS.md`, `.github/workflows/ci.yml`, `README.md`
+  - `tests/test_dashboard.py`, `tests/test_phase7_quant_and_api.py`
+- **Gerçek Doğrulama Çıktıları:**
+  - GitHub Actions CI (`52341228912`, Faz 6 `faeaf20`) → `conclusion: success`
+  - `pytest` → `35 passed`
+  - `ruff check src dashboard api tests` → `All checks passed!`
+  - `mypy src dashboard api tests` → `Success: no issues found in 33 source files`
+
+---
+
 ## [2026-12-28 19:48] — Faz 6: PostgreSQL 16 Düzeltmesi, Model Validasyon, LendingClub Adaptörü, Alarm Dağıtıcısı & Streamlit Cloud
 - **Durum:** Tamamlandı
 - **Değişen / Eklenen Dosyalar:**

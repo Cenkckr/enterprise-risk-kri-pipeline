@@ -15,6 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.attribution import run_attribution_analysis  # noqa: E402
 from src.config import SQL_KRI_QUERIES_PATH, get_database_url  # noqa: E402
 from src.db import (  # noqa: E402
     create_db_engine,
@@ -23,8 +24,10 @@ from src.db import (  # noqa: E402
     query_dataframe,
 )
 from src.etl import run_etl  # noqa: E402
+from src.ifrs9_ecl import run_ifrs9_ecl_analysis  # noqa: E402
 from src.kri_engine import run_kri_monitoring  # noqa: E402
 from src.model_validation import run_model_validation  # noqa: E402
+from src.monte_carlo import run_monte_carlo_simulation  # noqa: E402
 from src.report_generator import (  # noqa: E402
     collect_report_context,
     render_html_report,
@@ -251,6 +254,79 @@ def build_capital_impact_figure(stress_all_df: pd.DataFrame) -> go.Figure:
     return fig
 
 
+def build_monte_carlo_histogram(mc_result: dict[str, Any]) -> go.Figure:
+    """Build portfolio loss distribution histogram with VaR 99.9% and CVaR 97.5% lines."""
+    losses = mc_result["losses"]
+    fig = go.Figure(
+        data=[
+            go.Histogram(
+                x=losses,
+                nbinsx=45,
+                marker_color="#38bdf8",
+                opacity=0.85,
+                name="Kayıp Dağılımı",
+            )
+        ]
+    )
+    var999 = float(mc_result["var_999"])
+    cvar975 = float(mc_result["cvar_975"])
+    fig.add_vline(
+        x=cvar975,
+        line_dash="dash",
+        line_color="#f59e0b",
+        annotation_text=f"CVaR 97.5% ({_format_compact_currency(cvar975)})",
+    )
+    fig.add_vline(
+        x=var999,
+        line_dash="dot",
+        line_color="#ef4444",
+        annotation_text=f"VaR 99.9% ({_format_compact_currency(var999)})",
+    )
+    fig.update_layout(
+        title=f"Monte Carlo Kayıp Dağılımı ({mc_result['n_simulations']} simülasyon)",
+        xaxis_title="Toplam Portföy Kaybı",
+        yaxis_title="Frekans",
+        height=360,
+        margin={"l": 20, "r": 20, "t": 48, "b": 20},
+    )
+    return fig
+
+
+def build_attribution_waterfall(attr_result: dict[str, Any]) -> go.Figure:
+    """Build QoQ EL change attribution waterfall chart by segment."""
+    seg_df = attr_result["by_segment"]
+    labels = [f"Önceki EL ({attr_result['prev_date']})"]
+    measures = ["absolute"]
+    values = [float(attr_result["prev_total_el"])]
+
+    for _, row in seg_df.iterrows():
+        labels.append(str(row["segment"]))
+        measures.append("relative")
+        values.append(float(row["delta_el"]))
+
+    labels.append(f"Güncel EL ({attr_result['curr_date']})")
+    measures.append("total")
+    values.append(float(attr_result["curr_total_el"]))
+
+    fig = go.Figure(
+        go.Waterfall(
+            x=labels,
+            measure=measures,
+            y=values,
+            increasing={"marker": {"color": "#ef4444"}},
+            decreasing={"marker": {"color": "#22c55e"}},
+            totals={"marker": {"color": "#38bdf8"}},
+        )
+    )
+    fig.update_layout(
+        title="Çeyreklik EL Değişimi — Segment Katkı Şelalesi (Attribution)",
+        yaxis_title="Beklenen Kayıp (EL)",
+        height=360,
+        margin={"l": 20, "r": 20, "t": 48, "b": 20},
+    )
+    return fig
+
+
 def build_transition_heatmap(matrix_df: pd.DataFrame, title: str) -> go.Figure:
     """Build a row-normalized (%) transition matrix heatmap."""
     fig = go.Figure(
@@ -419,13 +495,14 @@ def render_dashboard() -> None:
     c4.metric("Aktif KRI Alarmları", f"{red_n + amber_n}", f"{red_n} RED / {amber_n} AMBER")
     c5.metric("Veri Kalitesi Skoru", dq_score_str, dq_delta)
 
-    tab_kri, tab_stress, tab_seg, tab_dq, tab_val = st.tabs(
+    tab_kri, tab_stress, tab_seg, tab_dq, tab_val, tab_adv = st.tabs(
         [
             "KRI Trafik Işığı & Trendler",
             "Stres Testi Simülasyonu",
             "Portföy & Segment Riski",
             "Veri Kalitesi & Karantina",
             "Model Validasyonu & Migrasyon",
+            "Ekonomik Sermaye, IFRS 9 & Kök Neden",
         ]
     )
 
@@ -602,6 +679,54 @@ def render_dashboard() -> None:
         )
         st.subheader("İç Derece Bazlı PD Backtesting")
         st.dataframe(bt["by_rating"], use_container_width=True, hide_index=True)
+
+    with tab_adv:
+        st.subheader("Monte Carlo Ekonomik Sermaye (Gaussian Copula)")
+        n_sims = st.slider(
+            "Simülasyon Sayısı",
+            min_value=1000,
+            max_value=10000,
+            value=2000,
+            step=1000,
+        )
+        mc = run_monte_carlo_simulation(reporting_date=selected_date, n_simulations=n_sims)
+        mc1, mc2, mc3, mc4 = st.columns(4)
+        mc1.metric("VaR 99.9%", _format_compact_currency(float(mc["var_999"])))
+        mc2.metric("CVaR 97.5%", _format_compact_currency(float(mc["cvar_975"])))
+        mc3.metric(
+            "Ekonomik Sermaye (99.9%)",
+            _format_compact_currency(float(mc["economic_capital_999"])),
+        )
+        mc4.metric(
+            "Yoğunlaşma Ek Yükü",
+            _format_compact_currency(float(mc["concentration_addon"])),
+            f"Vasicek UL: {_format_compact_currency(float(mc['vasicek_ul']))}",
+        )
+        st.plotly_chart(build_monte_carlo_histogram(mc), use_container_width=True)
+
+        st.markdown("---")
+        st.subheader("IFRS 9 12-Aylık vs Lifetime ECL & Cliff Effect")
+        ecl = run_ifrs9_ecl_analysis(reporting_date=selected_date, cliff_migration_share=0.20)
+        e1, e2, e3, e4 = st.columns(4)
+        e1.metric("12m ECL", _format_compact_currency(float(ecl["total_ecl_12m"])))
+        e2.metric("Lifetime ECL", _format_compact_currency(float(ecl["total_ecl_lifetime"])))
+        e3.metric("Aktif IFRS 9 ECL", _format_compact_currency(float(ecl["total_ifrs9_ecl"])))
+        e4.metric(
+            "Cliff Effect (%20 Göç)",
+            _format_compact_currency(float(ecl["cliff_uplift_amount"])),
+            f"+{float(ecl['cliff_uplift_pct']):.2f}%",
+        )
+        st.dataframe(ecl["by_stage"], use_container_width=True, hide_index=True)
+
+        st.markdown("---")
+        st.subheader("KRI / EL Kök Neden Ayrıştırması (Attribution)")
+        if len(all_dates) >= 2:
+            attr = run_attribution_analysis()
+            st.plotly_chart(build_attribution_waterfall(attr), use_container_width=True)
+            for bullet in attr["narrative"]:
+                st.markdown(f"- {bullet}")
+        else:
+            st.info("Kök neden analizi için en az 2 raporlama dönemi gereklidir.")
 
 
 if __name__ == "__main__":

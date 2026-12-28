@@ -84,4 +84,4 @@ def test_streamlit_apptest_smoke(
     at.run(timeout=20)
     assert not at.exception
     assert len(at.metric) >= 5
-    assert len(at.tabs) == 5
+    assert len(at.tabs) == 6

@@ -25,10 +25,10 @@ jobs:
           pip install -r requirements-dev.txt
 
       - name: Run Ruff lint
-        run: ruff check src dashboard tests
+        run: ruff check src dashboard api tests
 
       - name: Run MyPy typecheck
-        run: mypy src dashboard tests
+        run: mypy src dashboard api tests
 
       - name: Run pytest suite
         run: pytest -v

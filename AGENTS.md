@@ -19,8 +19,8 @@ Ajanlar aşağıdaki doğrulama ve geliştirme komutlarını kullanıcı onayı 
 - **install:** `.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt`
 - **dev:** `.\.venv\Scripts\python.exe -m src.run_all --generate`
 - **test:** `.\.venv\Scripts\python.exe -m pytest -v`
-- **typecheck:** `.\.venv\Scripts\python.exe -m mypy src dashboard tests`
-- **lint:** `.\.venv\Scripts\python.exe -m ruff check src dashboard tests`
+- **typecheck:** `.\.venv\Scripts\python.exe -m mypy src dashboard api tests`
+- **lint:** `.\.venv\Scripts\python.exe -m ruff check src dashboard api tests`
 - **build:** `docker build -f docker/Dockerfile -t enterprise-risk-kri-pipeline .`
 
 ---

@@ -9,8 +9,8 @@
 ## 🚀 Aktif / Yürütülen Görev (In Progress)
 *(Şu an üzerinde çalışılan tek odak görevi)*
 
-- **Aktif Görev:** Yok (Faz 1–6 tamamlandı).
-- **Sonraki Odak:** Faz 6 commit'ini `origin/main` dalına pushlayıp GitHub Actions CI (`PostgreSQL 16 Integration` dahil) koşumunun tamamen yeşil olduğunu doğrulamak
+- **Aktif Görev:** Yok (Faz 1–7 tamamlandı; Faz 6 GitHub Actions CI `52341228912` 3/3 yeşil).
+- **Sonraki Odak:** Faz 7 commit'ini `origin/main` dalına pushlayıp CI koşumunu yeşil doğrulamak ve isteğe bağlı Streamlit Community Cloud yayını
 
 ---
 
@@ -40,6 +40,7 @@
 ## ✅ Tamamlanan Görevler Arşivi (Done)
 *(Yalnızca son 8 görev — detaylar ve eskiler `reports/PROGRESS.md` içinde)*
 
+- [x] **[2026-12-28 19:54] Faz 7 — Monte Carlo, IFRS 9 Lifetime ECL, Kök Neden Şelalesi & FastAPI:** `src/monte_carlo.py`, `src/ifrs9_ecl.py`, `src/attribution.py`, `api/main.py` (9 endpoint), Dashboard 6. sekme ve `tests/test_phase7_quant_and_api.py` eklendi; Faz 6 CI `52341228912` 3/3 yeşil, `pytest` 35/35, `ruff` ve `mypy` (33 dosya) temiz geçti.
 - [x] **[2026-12-28 19:48] Faz 6 — PostgreSQL Düzeltmesi, Validasyon, Adaptör & Alarmlar:** `sql/{bi_views,kri_queries}.sql` `ROUND(CAST(... AS NUMERIC), n)` ile PostgreSQL 16 uyumlu hale getirildi; `src/model_validation.py` (PSI, IFRS 9 migrasyon, PD backtest), `src/adapters/lending_club.py`, `src/alert_dispatcher.py`, `.streamlit/config.toml` ve Dashboard 5. sekmesi eklendi; `pytest` 31/31, `ruff` ve `mypy` (27 dosya) temiz geçti.
 - [x] **[2026-12-28 15:02] Faz 5 — CI, BI/DAX & What-If / Ters Stres Testi:** `.github/workflows/ci.yml` (Ruff/MyPy/pytest/PostgreSQL 16/Docker), `sql/bi_views.sql` (4 görünüm), `bi/powerbi_measures.dax`, `run_what_if_scenario` + `compute_reverse_stress_test` ve Streamlit etkileşimli kaydırıcılar eklendi; `pytest` 26/26, `ruff` ve `mypy` (22 dosya) temiz geçti.
 - [x] **[2026-12-28 14:09] Faz 4 — Paketleme, Ekran Görüntüleri ve README:** `src/run_all.py`, `docker/Dockerfile`, `docker-compose.yml`, `.dockerignore`, `docs/screenshots/*.png`, `README.md` (6 zorunlu başlık) ve `tests/test_phase4_packaging.py` eklendi; `pytest` 22/22, `ruff`, `mypy` (21 dosya) ve `docker compose config` temiz geçti (`docker build`: Docker Desktop daemon kapalı olduğu için ölçülmedi).
