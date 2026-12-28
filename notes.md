@@ -7,6 +7,4 @@
 ---
 
 ## Ham Fikirler ve Tartışma Notları
-- **[2026-12-28 12:27] Proje Başlangıç Beyin Fırtınası:**
-  - Proje adı: risk boru hattı
-  - Başlangıç vizyonu ve ilk araştırma notları buraya eklenir.
+- *(Şu an açık ham fikir yok; Faz 1 kararları `CONST.md` ve `backlog.md` dosyalarına işlendi.)*

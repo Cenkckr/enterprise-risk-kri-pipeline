@@ -8,7 +8,7 @@
 
 ## 1. Proje Özeti
 
-<Projenin amacını, teknoloji yığınını ve ana giriş noktasını 1 kısa paragrafta özetle.>
+Otomatik Kurumsal Risk, Stres Testi ve KRI İzleme Boru Hattı (`enterprise-risk-kri-pipeline`); kredi/kurumsal risk portföyleri için otomatik veri kalite kontrolü, karantina yönetimi, Anahtar Risk Göstergeleri (KRI) eşik alarmı, stres testi simülasyonu ve yönetim raporlama platformudur. Teknoloji yığını Python 3.12, SQLAlchemy 2.x (PostgreSQL ve yerel SQLite fallback), Streamlit ve Docker'dır. Ana giriş noktası `src/etl.py` modülüdür (sonraki fazlarda `src/stress_test.py`, `src/report_generator.py` ve `dashboard/app.py` eklenecektir).
 
 ---
 
@@ -16,12 +16,12 @@
 
 Ajanlar aşağıdaki doğrulama ve geliştirme komutlarını kullanıcı onayı sormadan çalıştırabilir:
 
-- **install:** `<ör. pnpm install / pip install -e .>`
-- **dev:** `<ör. pnpm dev>`
-- **test:** `<ör. pnpm test / pytest>`
-- **typecheck:** `<ör. pnpm tsc --noEmit / mypy .>`
-- **lint:** `<ör. pnpm lint / ruff check .>`
-- **build:** `<ör. pnpm build>`
+- **install:** `.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt`
+- **dev:** `.\.venv\Scripts\python.exe -m src.etl --generate`
+- **test:** `.\.venv\Scripts\python.exe -m pytest -v`
+- **typecheck:** `.\.venv\Scripts\python.exe -m mypy src tests`
+- **lint:** `.\.venv\Scripts\python.exe -m ruff check src tests`
+- **build:** `docker build -f docker/Dockerfile -t enterprise-risk-kri-pipeline .` (Faz 4'te etkinleştirilecek)
 
 ---
 
@@ -38,9 +38,10 @@ Ajanlar aşağıdaki doğrulama ve geliştirme komutlarını kullanıcı onayı 
 
 Paralel çalışmada her worker yalnızca atandığı kulvara yazar:
 
-- `<ör. src/api/>` → `@api`
-- `<ör. src/ui/>` → `@ui`
-- `<ör. tests/>` → `@tests`
+- `sql/` → veri şeması ve KRI SQL sorguları (`@data`)
+- `src/` → ETL, veri kalite kontrolleri, stres testi ve rapor üretici (`@pipeline`)
+- `dashboard/` → Streamlit KRI izleme ve stres testi paneli (`@ui`)
+- `tests/` → birim ve entegrasyon doğrulama testleri (`@tests`)
 - **Korumalı Yollar:** `CONST.md`, `.env*`, `auth/`, `billing/`, `migrations/` ve altyapı/CI dosyaları `@verifier` veya kullanıcı onayı olmadan değiştirilemez.
 
 ---

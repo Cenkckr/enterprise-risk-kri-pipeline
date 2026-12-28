@@ -10,7 +10,7 @@
 ## 📝 Canlı Çalışma Notları (Active Workspace Log)
 *(Aktif görev yürütülürken buraya yazılır; görev doğrulanıp kapanınca aşağıdaki 4 satıra sıfırlanır)*
 
-- **Son Tamamlanan Görev:** Proje başlangıç kurulumu (2026-12-28 12:27)
-- **Son Güncelleme:** 2026-12-28 12:27
-- **Doğrulama Özeti:** İlk proje iskeleti oluşturuldu ve doğrulandı.
+- **Son Tamamlanan Görev:** Faz 1 — ETL ve Veri Kalitesi Boru Hattı (2026-12-28 13:04)
+- **Son Güncelleme:** 2026-12-28 13:04
+- **Doğrulama Özeti:** `src.etl --generate` (3002 satır, 2988 temiz, 14 karantina, skor 98.03 `PASS`), `pytest` 9 passed, `ruff` temiz, `mypy` 10 dosya 0 hata.
 - **Durum:** Hazır / Temiz

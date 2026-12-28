@@ -1,0 +1,157 @@
+"""Database engine management, portable schema initialization, and persistence."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+from sqlalchemy import Engine, create_engine, event, text
+from sqlalchemy.engine import make_url
+
+from src.config import SQL_SCHEMA_PATH, get_database_url
+
+
+def _split_sql_statements(sql_text: str) -> list[str]:
+    """Strip single-line SQL comments and split script into executable statements."""
+    cleaned_lines: list[str] = []
+    for line in sql_text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("--"):
+            continue
+        cleaned_lines.append(line)
+    joined = "\n".join(cleaned_lines)
+    return [stmt.strip() for stmt in joined.split(";") if stmt.strip()]
+
+
+def create_db_engine(database_url: str | None = None) -> Engine:
+    """Create a SQLAlchemy engine for PostgreSQL or SQLite."""
+    resolved_url = get_database_url(database_url)
+    url = make_url(resolved_url)
+
+    if url.get_backend_name() == "sqlite":
+        db_file = url.database
+        if db_file and db_file != ":memory:":
+            Path(db_file).parent.mkdir(parents=True, exist_ok=True)
+        engine = create_engine(resolved_url, future=True)
+
+        @event.listens_for(engine, "connect")
+        def _set_sqlite_pragma(dbapi_connection: Any, _connection_record: Any) -> None:
+            cursor = dbapi_connection.cursor()
+            cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.close()
+
+        return engine
+
+    return create_engine(resolved_url, future=True, pool_pre_ping=True)
+
+
+def init_schema(engine: Engine, schema_path: Path = SQL_SCHEMA_PATH) -> None:
+    """Execute ANSI SQL schema script idempotently against the target database."""
+    sql_text = schema_path.read_text(encoding="utf-8")
+    statements = _split_sql_statements(sql_text)
+    with engine.begin() as conn:
+        for statement in statements:
+            conn.execute(text(statement))
+
+
+def replace_portfolio_exposures(engine: Engine, df: pd.DataFrame) -> int:
+    """Idempotently replace portfolio_exposures rows for the reporting dates present in df."""
+    if df.empty:
+        return 0
+
+    ordered_columns = [
+        "reporting_date",
+        "exposure_id",
+        "obligor_id",
+        "segment",
+        "sector",
+        "region",
+        "internal_rating",
+        "ead",
+        "pd",
+        "lgd",
+        "expected_loss",
+        "days_past_due",
+        "ifrs9_stage",
+        "collateral_value",
+        "ltv_ratio",
+        "interest_rate",
+        "is_default",
+        "etl_run_id",
+    ]
+    payload = df[ordered_columns].copy()
+    payload["reporting_date"] = payload["reporting_date"].astype(str)
+
+    records: list[dict[str, Any]] = []
+    for raw_row in payload.to_dict(orient="records"):
+        row = {
+            str(k): (None if pd.isna(v) else v)
+            for k, v in raw_row.items()
+        }
+        records.append(row)
+
+    reporting_dates = sorted({str(d) for d in payload["reporting_date"].unique()})
+    insert_sql = text(
+        """
+        INSERT INTO portfolio_exposures (
+            reporting_date, exposure_id, obligor_id, segment, sector, region,
+            internal_rating, ead, pd, lgd, expected_loss, days_past_due,
+            ifrs9_stage, collateral_value, ltv_ratio, interest_rate, is_default,
+            etl_run_id
+        ) VALUES (
+            :reporting_date, :exposure_id, :obligor_id, :segment, :sector, :region,
+            :internal_rating, :ead, :pd, :lgd, :expected_loss, :days_past_due,
+            :ifrs9_stage, :collateral_value, :ltv_ratio, :interest_rate, :is_default,
+            :etl_run_id
+        )
+        """
+    )
+
+    with engine.begin() as conn:
+        for rdate in reporting_dates:
+            conn.execute(
+                text("DELETE FROM portfolio_exposures WHERE reporting_date = :rdate"),
+                {"rdate": rdate},
+            )
+        conn.execute(insert_sql, records)
+
+    return len(records)
+
+
+def save_quality_run(
+    engine: Engine,
+    summary: dict[str, Any],
+    issues: list[dict[str, Any]],
+) -> None:
+    """Persist data quality run summary and detected issues."""
+    run_sql = text(
+        """
+        INSERT INTO data_quality_runs (
+            run_id, run_timestamp, source_file, total_rows, valid_rows,
+            quarantined_rows, missing_value_count, outlier_count,
+            schema_violation_count, consistency_violation_count,
+            quality_score, status
+        ) VALUES (
+            :run_id, :run_timestamp, :source_file, :total_rows, :valid_rows,
+            :quarantined_rows, :missing_value_count, :outlier_count,
+            :schema_violation_count, :consistency_violation_count,
+            :quality_score, :status
+        )
+        """
+    )
+    issue_sql = text(
+        """
+        INSERT INTO data_quality_issues (
+            issue_id, run_id, check_type, severity, column_name,
+            affected_rows, description
+        ) VALUES (
+            :issue_id, :run_id, :check_type, :severity, :column_name,
+            :affected_rows, :description
+        )
+        """
+    )
+    with engine.begin() as conn:
+        conn.execute(run_sql, summary)
+        if issues:
+            conn.execute(issue_sql, issues)
