@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kurumsal Risk, KRI ve Stres Testi Raporu — 2026-06-30</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    h1 { margin: 0 0 6px 0; font-size: 1.7rem; color: #f8fafc; }
+    h2 { margin: 28px 0 12px 0; font-size: 1.2rem; color: var(--accent); }
+    .meta { color: var(--muted); font-size: 0.9rem; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; }
+    .kpi-value { font-size: 1.45rem; font-weight: 700; margin-top: 6px; color: #f8fafc; }
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { background: #162033; color: #cbd5e1; font-weight: 600; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .badge-GREEN, .badge-PASS { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .badge-AMBER, .badge-WARN { background: rgba(245, 158, 11, 0.20); color: #fde68a; }
+    .badge-RED, .badge-FAIL { background: rgba(239, 68, 68, 0.20); color: #fca5a5; }
+    .badge-INFO { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .notice {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      color: var(--muted);
+    }
+    footer {
+      margin-top: 32px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Kurumsal Risk, KRI ve Stres Testi Yönetim Raporu</h1>
+      <div class="meta">
+        Raporlama Dönemi: <strong>2026-06-30</strong> &middot;
+        Üretim Zamanı (UTC): <strong>2026-12-28T10:54:11+00:00</strong> &middot;
+        Kaynak: Otomatik SQL / Python Boru Hattı
+      </div>
+    </header>
+
+    <h2>1. Yönetici Özeti</h2>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Toplam EAD</div>
+        <div class="kpi-value">750,254,775.63</div>
+        <div class="kpi-sub">500 aktif pozisyon</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Beklenen Kayıp (EL)</div>
+        <div class="kpi-value">35,690,009.56</div>
+        <div class="kpi-sub">EL / EAD: 4.76%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">NPL / Temerrüt Oranı</div>
+        <div class="kpi-value">6.18%</div>
+        <div class="kpi-sub">Ağ. PD: 11.52%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">KRI Alarm Dağılımı</div>
+        <div class="kpi-value">5R / 1A / 1G</div>
+        <div class="kpi-sub">Dönem aktif ihlal: 6</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Veri Kalitesi Skoru</div>
+        
+          <div class="kpi-value">98.03</div>
+          <div class="kpi-sub"><span class="badge badge-PASS">PASS</span> &middot; 14 karantina</div>
+        
+      </div>
+    </div>
+
+    <h2>2. KRI Trafik Işığı Karnesi ve Çeyreklik Trend</h2>
+    
+    <table>
+      <thead>
+        <tr>
+          <th>KRI Kodu</th>
+          <th>Gösterge</th>
+          <th class="num">Değer</th>
+          <th class="num">Önceki Dönem</th>
+          <th class="num">QoQ Değişim</th>
+          <th class="num">Yeşil / Sarı / Kırmızı</th>
+          <th>Durum</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td><code>KRI_COLLATERAL_COV</code></td>
+          <td>Teminat Karşılama Oranı (%)</td>
+          <td class="num">87.84</td>
+          <td class="num">88.97</td>
+          <td class="num">-1.13</td>
+          <td class="num">90.0 / 88.0 / 88.0</td>
+          <td><span class="badge badge-RED">RED</span></td>
+        </tr>
+        
+        <tr>
+          <td><code>KRI_DQ_SCORE</code></td>
+          <td>Veri Kalitesi Skoru</td>
+          <td class="num">98.03</td>
+          <td class="num">ölçülmedi</td>
+          <td class="num">ölçülmedi</td>
+          <td class="num">95.0 / 85.0 / 85.0</td>
+          <td><span class="badge badge-GREEN">GREEN</span></td>
+        </tr>
+        
+        <tr>
+          <td><code>KRI_EL_RATE</code></td>
+          <td>Beklenen Kayıp Oranı (EL / EAD %)</td>
+          <td class="num">4.76</td>
+          <td class="num">3.26</td>
+          <td class="num">+1.50</td>
+          <td class="num">2.5 / 2.5 / 4.0</td>
+          <td><span class="badge badge-RED">RED</span></td>
+        </tr>
+        
+        <tr>
+          <td><code>KRI_HIGH_RISK_SHARE</code></td>
+          <td>Yüksek Riskli Derece Payı (B/CCC/D %)</td>
+          <td class="num">30.65</td>
+          <td class="num">22.29</td>
+          <td class="num">+8.36</td>
+          <td class="num">18.0 / 18.0 / 25.0</td>
+          <td><span class="badge badge-RED">RED</span></td>
+        </tr>
+        
+        <tr>
+          <td><code>KRI_NPL_RATIO</code></td>
+          <td>NPL / Temerrüt Oranı (EAD %)</td>
+          <td class="num">6.18</td>
+          <td class="num">3.77</td>
+          <td class="num">+2.41</td>
+          <td class="num">3.0 / 3.0 / 5.0</td>
+          <td><span class="badge badge-RED">RED</span></td>
+        </tr>
+        
+        <tr>
+          <td><code>KRI_STAGE2_SHARE</code></td>
+          <td>IFRS 9 Stage 2 Payı (EAD %)</td>
+          <td class="num">13.81</td>
+          <td class="num">9.49</td>
+          <td class="num">+4.32</td>
+          <td class="num">8.0 / 8.0 / 12.0</td>
+          <td><span class="badge badge-RED">RED</span></td>
+        </tr>
+        
+        <tr>
+          <td><code>KRI_TOP10_CONC</code></td>
+          <td>İlk 10 Müşteri Yoğunlaşması (EAD %)</td>
+          <td class="num">45.88</td>
+          <td class="num">45.91</td>
+          <td class="num">-0.03</td>
+          <td class="num">40.0 / 40.0 / 50.0</td>
+          <td><span class="badge badge-AMBER">AMBER</span></td>
+        </tr>
+        
+      </tbody>
+    </table>
+    
+
+    <h2>3. Aktif KRI Eşik İhlalleri (2026-06-30)</h2>
+    
+    <p class="meta">Seçili dönemde 6 aktif ihlal; tüm dönemler toplamı 28 ihlal.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>KRI Kodu</th>
+          <th>Gösterge</th>
+          <th class="num">Değer</th>
+          <th>Yön</th>
+          <th>Durum</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td><code>KRI_COLLATERAL_COV</code></td>
+          <td>Teminat Karşılama Oranı (%)</td>
+          <td class="num">87.84</td>
+          <td>LOWER_IS_WORSE</td>
+          <td><span class="badge badge-RED">RED</span></td>
+        </tr>
+        
+        <tr>
+          <td><code>KRI_EL_RATE</code></td>
+          <td>Beklenen Kayıp Oranı (EL / EAD %)</td>
+          <td class="num">4.76</td>
+          <td>HIGHER_IS_WORSE</td>
+          <td><span class="badge badge-RED">RED</span></td>
+        </tr>
+        
+        <tr>
+          <td><code>KRI_HIGH_RISK_SHARE</code></td>
+          <td>Yüksek Riskli Derece Payı (B/CCC/D %)</td>
+          <td class="num">30.65</td>
+          <td>HIGHER_IS_WORSE</td>
+          <td><span class="badge badge-RED">RED</span></td>
+        </tr>
+        
+        <tr>
+          <td><code>KRI_NPL_RATIO</code></td>
+          <td>NPL / Temerrüt Oranı (EAD %)</td>
+          <td class="num">6.18</td>
+          <td>HIGHER_IS_WORSE</td>
+          <td><span class="badge badge-RED">RED</span></td>
+        </tr>
+        
+        <tr>
+          <td><code>KRI_STAGE2_SHARE</code></td>
+          <td>IFRS 9 Stage 2 Payı (EAD %)</td>
+          <td class="num">13.81</td>
+          <td>HIGHER_IS_WORSE</td>
+          <td><span class="badge badge-RED">RED</span></td>
+        </tr>
+        
+        <tr>
+          <td><code>KRI_TOP10_CONC</code></td>
+          <td>İlk 10 Müşteri Yoğunlaşması (EAD %)</td>
+          <td class="num">45.88</td>
+          <td>HIGHER_IS_WORSE</td>
+          <td><span class="badge badge-AMBER">AMBER</span></td>
+        </tr>
+        
+      </tbody>
+    </table>
+    
+
+    <h2>4. Stres Testi Sonuçları (Portföy Geneli — <code>ALL</code>)</h2>
+    
+    <table>
+      <thead>
+        <tr>
+          <th>Senaryo</th>
+          <th class="num">Toplam EAD</th>
+          <th class="num">Ağ. PD (%)</th>
+          <th class="num">Ağ. LGD (%)</th>
+          <th class="num">EL</th>
+          <th class="num">UL (99.9%)</th>
+          <th class="num">EL Oranı (%)</th>
+          <th class="num">Sermaye Etkisi (%)</th>
+          <th class="num">Baz'a Göre Ek EL</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td><strong>Baseline</strong></td>
+          <td class="num">750,254,775.63</td>
+          <td class="num">11.52</td>
+          <td class="num">38.20</td>
+          <td class="num">35,690,009.56</td>
+          <td class="num">70,941,580.97</td>
+          <td class="num">4.76</td>
+          <td class="num">0.00</td>
+          <td class="num">0.00</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Adverse</strong></td>
+          <td class="num">787,767,514.41</td>
+          <td class="num">14.90</td>
+          <td class="num">49.94</td>
+          <td class="num">61,944,099.27</td>
+          <td class="num">114,389,229.54</td>
+          <td class="num">7.86</td>
+          <td class="num">29.16</td>
+          <td class="num">26,254,089.71</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Severely_Adverse</strong></td>
+          <td class="num">840,285,348.71</td>
+          <td class="num">19.88</td>
+          <td class="num">63.68</td>
+          <td class="num">110,280,140.01</td>
+          <td class="num">170,236,757.33</td>
+          <td class="num">13.12</td>
+          <td class="num">82.85</td>
+          <td class="num">74,590,130.45</td>
+        </tr>
+        
+      </tbody>
+    </table>
+    
+
+    <h2>5. Segment Risk Kırılımı (2026-06-30)</h2>
+    
+    <table>
+      <thead>
+        <tr>
+          <th>Segment</th>
+          <th class="num">Pozisyon</th>
+          <th class="num">Toplam EAD</th>
+          <th class="num">Ağ. PD (%)</th>
+          <th class="num">Ağ. LGD (%)</th>
+          <th class="num">EL</th>
+          <th class="num">EL Oranı (%)</th>
+          <th class="num">NPL (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td><strong>Corporate</strong></td>
+          <td class="num">150</td>
+          <td class="num">405,473,797.19</td>
+          <td class="num">15.56</td>
+          <td class="num">43.11</td>
+          <td class="num">28,054,352.73</td>
+          <td class="num">6.92</td>
+          <td class="num">10.08</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Financial_Institutions</strong></td>
+          <td class="num">54</td>
+          <td class="num">275,093,333.94</td>
+          <td class="num">6.47</td>
+          <td class="num">29.37</td>
+          <td class="num">5,190,307.76</td>
+          <td class="num">1.89</td>
+          <td class="num">1.37</td>
+        </tr>
+        
+        <tr>
+          <td><strong>SME</strong></td>
+          <td class="num">118</td>
+          <td class="num">49,317,501.51</td>
+          <td class="num">7.61</td>
+          <td class="num">50.66</td>
+          <td class="num">1,913,269.48</td>
+          <td class="num">3.88</td>
+          <td class="num">1.87</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Retail_Mortgage</strong></td>
+          <td class="num">86</td>
+          <td class="num">17,687,097.50</td>
+          <td class="num">8.72</td>
+          <td class="num">24.37</td>
+          <td class="num">376,203.79</td>
+          <td class="num">2.13</td>
+          <td class="num">4.05</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Consumer</strong></td>
+          <td class="num">92</td>
+          <td class="num">2,683,045.49</td>
+          <td class="num">9.86</td>
+          <td class="num">63.03</td>
+          <td class="num">155,875.80</td>
+          <td class="num">5.81</td>
+          <td class="num">4.87</td>
+        </tr>
+        
+      </tbody>
+    </table>
+    
+
+    <h2>6. Veri Kalitesi ve Karantina Özeti</h2>
+    
+    <p class="meta">
+      Son ETL Çalışması: <code>ETL-20261228T100408Z-1564a5</code> (2026-12-28T10:04:08+00:00) &middot;
+      Toplam: <strong>3002</strong> &middot;
+      Temiz: <strong>2988</strong> &middot;
+      Karantina: <strong>14</strong> &middot;
+      Skor: <strong>98.03</strong>
+      <span class="badge badge-PASS">PASS</span>
+    </p>
+    
+    <table>
+      <thead>
+        <tr>
+          <th>Kontrol Tipi</th>
+          <th>Önem</th>
+          <th>Kolon</th>
+          <th class="num">Etkilenen Satır</th>
+          <th>Açıklama</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td><code>CONSISTENCY</code></td>
+          <td><span class="badge badge-ERROR">ERROR</span></td>
+          <td><code>days_past_due, ifrs9_stage, is_default</code></td>
+          <td class="num">3</td>
+          <td>DPD &gt;= 90 olup Stage 3 veya temerrüt (is_default=1) olmayan 3 satır.</td>
+        </tr>
+        
+        <tr>
+          <td><code>DUPLICATE</code></td>
+          <td><span class="badge badge-ERROR">ERROR</span></td>
+          <td><code>reporting_date, exposure_id</code></td>
+          <td class="num">2</td>
+          <td>Mükerrer birincil anahtar içeren 2 satır karantinaya alındı.</td>
+        </tr>
+        
+        <tr>
+          <td><code>OUTLIER</code></td>
+          <td><span class="badge badge-ERROR">ERROR</span></td>
+          <td><code>ead</code></td>
+          <td class="num">2</td>
+          <td>&#39;ead&#39; kolonunda 2 alan sınırı ihlali tespit edildi (EAD &lt;= 0).</td>
+        </tr>
+        
+        <tr>
+          <td><code>OUTLIER</code></td>
+          <td><span class="badge badge-ERROR">ERROR</span></td>
+          <td><code>pd</code></td>
+          <td class="num">2</td>
+          <td>&#39;pd&#39; kolonunda 2 alan sınırı ihlali tespit edildi (PD [0, 1] aralığı dışında).</td>
+        </tr>
+        
+        <tr>
+          <td><code>MISSING</code></td>
+          <td><span class="badge badge-ERROR">ERROR</span></td>
+          <td><code>obligor_id</code></td>
+          <td class="num">1</td>
+          <td>&#39;obligor_id&#39; kolonunda 1 adet eksik/boş değer bulundu.</td>
+        </tr>
+        
+        <tr>
+          <td><code>MISSING</code></td>
+          <td><span class="badge badge-ERROR">ERROR</span></td>
+          <td><code>ead</code></td>
+          <td class="num">1</td>
+          <td>&#39;ead&#39; kolonunda 1 adet eksik/boş değer bulundu.</td>
+        </tr>
+        
+        <tr>
+          <td><code>MISSING</code></td>
+          <td><span class="badge badge-ERROR">ERROR</span></td>
+          <td><code>pd</code></td>
+          <td class="num">1</td>
+          <td>&#39;pd&#39; kolonunda 1 adet eksik/boş değer bulundu.</td>
+        </tr>
+        
+        <tr>
+          <td><code>OUTLIER</code></td>
+          <td><span class="badge badge-ERROR">ERROR</span></td>
+          <td><code>segment</code></td>
+          <td class="num">1</td>
+          <td>&#39;segment&#39; kolonunda 1 alan sınırı ihlali tespit edildi (Geçersiz segment kodu).</td>
+        </tr>
+        
+        <tr>
+          <td><code>OUTLIER</code></td>
+          <td><span class="badge badge-ERROR">ERROR</span></td>
+          <td><code>internal_rating</code></td>
+          <td class="num">1</td>
+          <td>&#39;internal_rating&#39; kolonunda 1 alan sınırı ihlali tespit edildi (Geçersiz internal_rating kodu).</td>
+        </tr>
+        
+        <tr>
+          <td><code>OUTLIER</code></td>
+          <td><span class="badge badge-WARN">WARN</span></td>
+          <td><code>ead</code></td>
+          <td class="num">44</td>
+          <td>&#39;ead&#39; için istatistiksel üst çit (8,123,037.1050) üzerinde 44 aykırı değer tespit edildi (karantinaya alınmadı).</td>
+        </tr>
+        
+        <tr>
+          <td><code>CONSISTENCY</code></td>
+          <td><span class="badge badge-WARN">WARN</span></td>
+          <td><code>days_past_due, ifrs9_stage</code></td>
+          <td class="num">2</td>
+          <td>30 &lt;= DPD &lt; 90 olup Stage &lt; 2 olan 2 satır (izleme uyarısı).</td>
+        </tr>
+        
+      </tbody>
+    </table>
+    
+    
+
+    <footer>
+      Otomatik Kurumsal Risk, Stres Testi ve KRI İzleme Boru Hattı — Tüm metrikler doğrudan
+      veritabanı sorgularından üretilmiştir; ölçülmemiş değerler açıkça "ölçülmedi" olarak belirtilir.
+    </footer>
+  </div>
+</body>
+</html>

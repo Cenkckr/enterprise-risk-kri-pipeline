@@ -4,6 +4,23 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-28 13:54] — Faz 3: Otomatik Rapor Üretici ve Streamlit Yönetim Paneli
+- **Durum:** Tamamlandı
+- **Raporlar:** [executive_risk_report.md](executive_risk_report.md), [executive_risk_report.html](executive_risk_report.html)
+- **Değişen / Eklenen Dosyalar:**
+  - `requirements.txt` (`streamlit>=1.40`, `plotly>=5.24`, `Jinja2>=3.1`)
+  - `AGENTS.md`, `src/config.py`
+  - `src/report_generator.py` (6 bölümlü Markdown ve CDN'siz Jinja2 HTML yönetici raporu üretici; eksik verilerde `"ölçülmedi"`)
+  - `dashboard/__init__.py`, `dashboard/app.py` (5 KPI kartı, 4 sekme, Plotly grafikleri, otomatik DB bootstrap, canlı `.md`/`.html` indirme)
+  - `tests/test_report_generator.py`, `tests/test_dashboard.py`
+- **Gerçek Doğrulama Çıktıları:**
+  - `src.report_generator --output-dir reports --basename executive_risk_report` → `reporting_date: 2026-06-30`, `red_count: 5`, `amber_count: 1`, `green_count: 1`, `stress_scenarios_count: 3`, `dq_status: PASS`
+  - `pytest -v` → `19 passed in 2.58s`
+  - `ruff check src dashboard tests` → `All checks passed!`
+  - `mypy src dashboard tests` → `Success: no issues found in 19 source files`
+
+---
+
 ## [2026-12-28 13:47] — Faz 2: KRI Eşik Alarmları ve Stres Testi Simülasyonu
 - **Durum:** Tamamlandı
 - **Rapor:** [phase2_kri_stress_report.md](phase2_kri_stress_report.md)
